@@ -1,0 +1,23 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # Compiles the app and the Screen Time plugin. Signing, TestFlight and
+      # the Family Controls entitlement come later with an Apple account.
+      - run: flutter build ios --debug --no-codesign

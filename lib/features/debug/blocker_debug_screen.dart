@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,9 @@ class _BlockerDebugState extends ConsumerState<BlockerDebugScreen> {
   bool _quietNow = false;
   bool _strict = false;
   String _log = '';
+  PickedCount _iosPicked = const PickedCount(0, 0, 0);
+
+  bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
   StreamSubscription<BlockerEvent>? _events;
   late final AppLifecycleListener _life;
 
@@ -64,6 +69,16 @@ class _BlockerDebugState extends ConsumerState<BlockerDebugScreen> {
 
   Future<void> _refresh() async {
     final perms = await _ch.permissions();
+    if (_ios) {
+      final picked = await _ch.pickedCount();
+      if (mounted) {
+        setState(() {
+          _perms = perms;
+          _iosPicked = picked;
+        });
+      }
+      return;
+    }
     final apps = perms.usageAccess ? await _ch.launchableApps() : <AppInfo>[];
     final stats = perms.usageAccess ? await _ch.todayStats() : null;
     if (!mounted) return;
@@ -105,6 +120,7 @@ class _BlockerDebugState extends ConsumerState<BlockerDebugScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_ios) return _buildIos(context);
     final p = UPalette.of(context);
     final perms = _perms;
     Widget permRow(String title, bool? ok, String which) => ValueRow(
@@ -254,6 +270,91 @@ class _BlockerDebugState extends ConsumerState<BlockerDebugScreen> {
               await _ch.stopMonitor();
               _say('Monitor stopped');
               await _refresh();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// iOS: Screen Time access, Apple's picker, and a focus shield.
+  Widget _buildIos(BuildContext context) {
+    final p = UPalette.of(context);
+    final ok = _perms?.usageAccess;
+    final picked = _iosPicked;
+    return Scaffold(
+      body: UScreen(
+        top: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Transform.translate(
+              offset: const Offset(-10, 0),
+              child: UIconButton(
+                icon: UIcons.back,
+                label: 'Back',
+                onPressed: () => context.pop(),
+              ),
+            ),
+          ),
+          const SizedBox(height: USpace.lg),
+          const TitleRow(title: 'Blocker test bench'),
+          const SizedBox(height: USpace.sm),
+          Text(
+            'iPhone: allow Screen Time, pick apps, then start a focus.',
+            style: UText.body.copyWith(color: p.muted),
+          ),
+          const SizedBox(height: USpace.xl),
+          HairlineList(
+            children: [
+              ValueRow(
+                title: 'Screen Time access',
+                value: ok == null ? '…' : (ok ? 'on' : 'off'),
+                onTap: () async {
+                  final granted = await _ch.requestAuthorization();
+                  _say(granted ? 'Access granted' : 'Access not granted');
+                  await _refresh();
+                },
+              ),
+              ValueRow(
+                title: 'Loud apps',
+                value: '${picked.apps} apps · ${picked.categories} categories',
+                onTap: () async {
+                  final c = await _ch.pickApps();
+                  if (mounted) setState(() => _iosPicked = c);
+                },
+              ),
+              SwitchRow(
+                title: 'Strict',
+                subtitle: 'No way to end early',
+                value: _strict,
+                onChanged: (v) => setState(() => _strict = v),
+              ),
+            ],
+          ),
+          if (_log.isNotEmpty) ...[
+            const SizedBox(height: USpace.sm),
+            Text(_log, style: UText.mono12.copyWith(color: UColors.calm)),
+          ],
+        ],
+        bottom: [
+          PrimaryButton(
+            label: 'Start a 5 min focus',
+            onPressed: picked.isEmpty
+                ? null
+                : () async {
+                    await _ch.startFocus(
+                      minutes: 5,
+                      strict: _strict,
+                      label: 'Debug focus',
+                    );
+                    _say('Focus on: picked apps are shielded');
+                  },
+          ),
+          SecondaryButton(
+            label: 'End focus',
+            onPressed: () async {
+              final ok = await _ch.endFocus();
+              _say(ok ? 'Focus ended' : 'Strict focus cannot end early');
             },
           ),
         ],

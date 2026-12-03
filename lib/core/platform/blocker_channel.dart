@@ -36,6 +36,18 @@ class BlockerChannel {
   Future<void> openSettings(String which) =>
       _call<void>('openSettings', {'which': which});
 
+  /// iOS: asks for Screen Time access. True when granted.
+  Future<bool> requestAuthorization() async =>
+      await _call<bool>('requestAuthorization') ?? false;
+
+  /// iOS: shows Apple's app picker. Unloud gets opaque tokens, never names,
+  /// so this returns only how many apps, categories and sites are picked.
+  Future<PickedCount> pickApps() async =>
+      PickedCount.fromMap(await _call<Map<Object?, Object?>>('pickApps'));
+
+  Future<PickedCount> pickedCount() async =>
+      PickedCount.fromMap(await _call<Map<Object?, Object?>>('pickedCount'));
+
   Future<List<AppInfo>> launchableApps({int withUsageDays = 7}) async {
     final list = await _call<List<Object?>>('launchableApps', {
       'withUsageDays': withUsageDays,
@@ -217,4 +229,20 @@ class NativeTodayStats {
   final int pickups;
   final Map<String, int> perApp;
   final int blockedOpens;
+}
+
+class PickedCount {
+  const PickedCount(this.apps, this.categories, this.websites);
+
+  factory PickedCount.fromMap(Map<Object?, Object?>? m) => PickedCount(
+    (m?['apps'] as num?)?.toInt() ?? 0,
+    (m?['categories'] as num?)?.toInt() ?? 0,
+    (m?['websites'] as num?)?.toInt() ?? 0,
+  );
+
+  final int apps;
+  final int categories;
+  final int websites;
+
+  bool get isEmpty => apps + categories + websites == 0;
 }
