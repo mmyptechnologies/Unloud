@@ -54,3 +54,7 @@ Deviations from the kit docs, and choices the docs left open.
 - Quiet-day streak counts days since onboarding finished (`installed_on`), so days before setup don't inflate it.
 - Phone-brand help on Keep Unloud running uses `Build.MANUFACTURER` and tries the known autostart screens (`Autostart.kt`), falling back to the app's settings page.
 - iPhone: onboarding is Screen Time access, then Apple's picker; overlay, notifications and Keep running are skipped. Today has no usage numbers on iPhone yet (needs a DeviceActivityReport extension).
+
+## M5 (shareable receipt)
+- The share image is `ReceiptShareCard` (360 × 450 logical) rendered off screen at 3× to a 1080 × 1350 PNG, then shared with share_plus. It uses the PNG lockup (`assets/logo/png/unloud-lockup-1200.png`) because rendering the SVG would need a new dependency.
+- `Analytics.log` is a stub until Firebase (M6); `receipt_shared` carries no parameters, so no app names leave the phone.

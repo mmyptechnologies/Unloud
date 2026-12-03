@@ -1095,6 +1095,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fix'**
   String get fixPermissions;
+
+  /// No description provided for @shareUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'unloud.app'**
+  String get shareUrl;
 }
 
 class _AppLocalizationsDelegate

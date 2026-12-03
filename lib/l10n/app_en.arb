@@ -372,5 +372,6 @@
   "keepRunningSamsung": "Settings › Battery › Background usage limits › Never sleeping apps › add Unloud.",
   "keepRunningOnePlus": "Settings › Battery › Battery optimisation › Unloud › Don't optimise. Then Settings › Apps › Unloud › turn on Auto-launch.",
   "blockingOff": "Blocking is off: Unloud needs usage access and display over other apps.",
-  "fixPermissions": "Fix"
+  "fixPermissions": "Fix",
+  "shareUrl": "unloud.app"
 }

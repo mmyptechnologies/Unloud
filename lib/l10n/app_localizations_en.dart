@@ -618,4 +618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixPermissions => 'Fix';
+
+  @override
+  String get shareUrl => 'unloud.app';
 }

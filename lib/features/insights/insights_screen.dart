@@ -10,6 +10,7 @@ import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'receipt_share.dart';
 
 /// Screen 07: week/month chart, delta, today's receipt.
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class InsightsScreen extends ConsumerStatefulWidget {
 
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   int _range = 0; // 0 week, 1 month
+  bool _sharing = false;
 
   @override
   void initState() {
@@ -47,6 +49,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         : <String>[];
     final top = stats.perApp.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
+
+    final receipt = Receipt(
+      title: l10n.todaysReceipt,
+      date: formatReceiptDate(now),
+      lines: [
+        for (final e in top.take(3))
+          (ref.watch(appLabelProvider(e.key)), formatMinutes(e.value)),
+        (l10n.opensBlocked, '${stats.blockedOpens}'),
+      ],
+      totalLabel: l10n.loudTimeTotal,
+      totalValue: formatMinutes(stats.loudMinutes),
+    );
 
     return SafeArea(
       bottom: false,
@@ -96,26 +110,30 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             ),
           ),
           const SizedBox(height: USpace.xxl),
-          Receipt(
-            title: l10n.todaysReceipt,
-            date: formatReceiptDate(now),
-            lines: [
-              for (final e in top.take(3))
-                (ref.watch(appLabelProvider(e.key)), formatMinutes(e.value)),
-              (l10n.opensBlocked, '${stats.blockedOpens}'),
-            ],
-            totalLabel: l10n.loudTimeTotal,
-            totalValue: formatMinutes(stats.loudMinutes),
-          ),
+          receipt,
           const SizedBox(height: USpace.md),
           SecondaryButton(
             label: l10n.shareReceipt,
             icon: UIcons.share,
             height: USize.chip,
-            // M5 renders the 1080×1350 image and opens the share sheet.
-            onPressed: () =>
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(l10n.comingLater))),
+            onPressed: _sharing
+                ? null
+                : () async {
+                    final box = context.findRenderObject() as RenderBox?;
+                    setState(() => _sharing = true);
+                    try {
+                      await shareReceipt(
+                        context,
+                        receipt: receipt,
+                        url: l10n.shareUrl,
+                        origin: box == null
+                            ? null
+                            : box.localToGlobal(Offset.zero) & box.size,
+                      );
+                    } finally {
+                      if (mounted) setState(() => _sharing = false);
+                    }
+                  },
           ),
         ],
       ),
