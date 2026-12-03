@@ -1,27 +1,146 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
-import '../../core/ui/placeholder_screen.dart';
+import '../../core/theme/unloud_theme.dart';
+import '../../core/ui/buttons.dart';
+import '../../core/ui/choice_widgets.dart';
+import '../../core/ui/screen.dart';
+import '../../core/ui/u_icon.dart';
+import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
-class PaywallScreen extends StatelessWidget {
+/// Screen 02. Prices come from [plansProvider] (fake now, the store in M7).
+class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({super.key, this.source});
 
-  /// What opened the paywall (onboarding, rules, focus…), for analytics later.
+  /// What opened the paywall (onboarding, rules, focus…), for analytics.
   final String? source;
+
+  @override
+  ConsumerState<PaywallScreen> createState() => _PaywallScreenState();
+}
+
+class _PaywallScreenState extends ConsumerState<PaywallScreen> {
+  String _plan = 'yearly';
+
+  void _later(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).comingLater)),
+    );
+  }
+
+  void _close() => context.canPop() ? context.pop() : context.go(Routes.today);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PlaceholderScreen(
-      title: l10n.screenPaywall,
-      actions: [
-        FilledButton(
-          onPressed: () => context.go(Routes.today),
-          child: Text(l10n.continueLabel),
+    final plans = ref.watch(plansProvider);
+    final yearly = plans.firstWhere((p) => p.id == 'yearly');
+    final monthly = plans.firstWhere((p) => p.id == 'monthly');
+    final selected = _plan == 'yearly' ? yearly : monthly;
+    final benefits = [
+      (UIcons.block, l10n.benefitBlock),
+      (UIcons.moon, l10n.benefitQuiet),
+      (UIcons.timer, l10n.benefitLimits),
+      (UIcons.benefitBars, l10n.benefitInsights),
+    ];
+    return Scaffold(
+      body: UScreen(
+        padding: const EdgeInsets.fromLTRB(
+          USpace.screenX,
+          USpace.screenTop,
+          USpace.screenX,
+          USpace.xxl,
         ),
-      ],
+        bottomGap: 10,
+        top: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Transform.translate(
+              offset: const Offset(10, 0),
+              child: UIconButton(
+                icon: UIcons.close,
+                size: 20,
+                label: l10n.closeLabel,
+                onPressed: _close,
+              ),
+            ),
+          ),
+          const SizedBox(height: USpace.xl),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.paywallTitle,
+              style: UText.headline.copyWith(color: UColors.ink),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.paywallSubtitle,
+            style: UText.body.copyWith(color: UColors.muted),
+          ),
+          const SizedBox(height: USpace.section),
+          for (final (icon, text) in benefits)
+            Padding(
+              padding: const EdgeInsets.only(bottom: USpace.lg),
+              child: Row(
+                children: [
+                  UIcon(icon, size: 20, color: UColors.calm),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: UText.body.copyWith(
+                        color: UColors.ink,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        bottom: [
+          PlanOption(
+            title: l10n.planYearly,
+            subtitle: l10n.planYearlySub(yearly.perMonth ?? ''),
+            price: yearly.price,
+            selected: _plan == 'yearly',
+            onTap: () => setState(() => _plan = 'yearly'),
+          ),
+          PlanOption(
+            title: l10n.planMonthly,
+            subtitle: l10n.planMonthlySub,
+            price: monthly.price,
+            selected: _plan == 'monthly',
+            onTap: () => setState(() => _plan = 'monthly'),
+          ),
+          const SizedBox(height: 0),
+          PrimaryButton(
+            label: selected.hasTrial ? l10n.startTrial : l10n.continueLabel,
+            // M7 starts the purchase; for now it continues to Today.
+            onPressed: () => context.go(Routes.today),
+          ),
+          Text(
+            selected.hasTrial
+                ? l10n.trialFinePrint(selected.price)
+                : l10n.monthlyFinePrint(selected.price),
+            textAlign: TextAlign.center,
+            style: UText.small.copyWith(color: UColors.muted),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: USpace.xl,
+            children: [
+              TextLink(label: l10n.restore, onPressed: () => _later(context)),
+              TextLink(label: l10n.terms, onPressed: () => _later(context)),
+              TextLink(label: l10n.privacy, onPressed: () => _later(context)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

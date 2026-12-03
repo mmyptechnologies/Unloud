@@ -18,3 +18,19 @@ Deviations from the kit docs, and choices the docs left open.
 - **Onboarding flag is in memory** (`onboardingDoneProvider`) until M3 persists it.
 - **Bottom nav** is a stock `NavigationBar` placeholder; M1 replaces it with the custom `BottomNav`.
 - The kit's `reference-code/` is kept in the repo for later milestones and excluded from `flutter analyze`.
+
+## M1 (2026-12-03)
+- **Started without a separate plan sign-off.** The owner asked to see the real screens in the APK, so the M1
+  plan went straight into the PR description for review.
+- **Icons are hand-drawn `CustomPainter`s** (`lib/core/ui/u_icon.dart`) ported from the design's SVG paths,
+  so no icon package was added.
+- **Fake data** lives in `lib/data/fake_data.dart` behind Riverpod providers in `lib/data/providers.dart`;
+  M2/M7 swap the providers' sources without touching screens. Rule edits and focus sessions work in memory.
+- **"Left today"** is computed (sum of limits − loud time), so with the design's fake limits (45+30+15) it
+  shows 18m where the drawing shows 48m.
+- **Pick apps** scrolls the list and pins the footer, so a phone with many apps still shows Continue.
+- **Focus screen with strict mode** shows a disabled "Hold to end early" plus the lock line, as drawn;
+  the spec's "lock line instead" was read as "lock line explains why it is disabled".
+- **Blocked websites row** is behind `websiteBlocking = false` (v2).
+- **Design gallery** (`/debug/gallery`) and pause-screen previews exist only in debug builds; reachable from
+  the Welcome screen and Settings.

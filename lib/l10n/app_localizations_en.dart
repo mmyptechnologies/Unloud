@@ -19,6 +19,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getStarted => 'Get started';
 
   @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get backLabel => 'Back';
+
+  @override
+  String get closeLabel => 'Close';
+
+  @override
+  String get saveLabel => 'Save';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
   String get navToday => 'Today';
 
   @override
@@ -31,59 +46,484 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTooltip => 'Settings';
 
   @override
-  String get comingSoon => 'This screen arrives in a later milestone.';
+  String get comingLater => 'This arrives in a later update.';
 
   @override
-  String get screenUsageAccess => 'Usage access';
+  String stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
-  String get screenDisplayOverApps => 'Display over other apps';
+  String get permUsageTitle => 'Unloud needs Usage Access';
 
   @override
-  String get screenNotifications => 'Notifications';
+  String get permUsageBody =>
+      'To block the apps you picked, Unloud checks which app is open and how long you\'ve used it today.';
 
   @override
-  String get screenPickApps => 'What makes your day loud?';
+  String get permOverlayTitle => 'Unloud needs to display over other apps';
 
   @override
-  String get screenKeepRunning => 'Keep Unloud running';
+  String get permOverlayBody =>
+      'Unloud uses this to show the pause screen on top of a blocked app.';
 
   @override
-  String get screenPaywall => 'Turn your phone down.';
+  String get permNotificationsTitle => 'Allow notifications';
 
   @override
-  String get screenToday => 'Today';
+  String get permNotificationsBody =>
+      'Unloud tells you when a limit is about to run out and when a quiet session ends. Nothing else.';
 
   @override
-  String get screenRules => 'Quiet rules';
+  String get permStaysOnPhone =>
+      'This information stays on your phone and is never uploaded.';
 
   @override
-  String get screenEditQuietHours => 'Edit quiet hours';
+  String get permContinue => 'Continue to settings';
 
   @override
-  String get screenEditLimit => 'Edit daily limit';
+  String get pickTitle => 'What makes your day loud?';
 
   @override
-  String get screenFocusSetup => 'Go quiet';
+  String get pickBody =>
+      'Pick the apps you open without thinking. Unloud only listens to these.';
 
   @override
-  String get screenFocusRunning => 'Deep work';
+  String pickPerDay(String time) {
+    return '$time a day';
+  }
 
   @override
-  String get screenInsights => 'Insights';
+  String pickSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps selected',
+      one: '1 app selected',
+      zero: 'No apps selected',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get screenSettings => 'Settings';
+  String get privacyLine => 'Your usage never leaves your phone.';
 
   @override
-  String get screenBillingInfo => 'Billing info';
+  String get keepRunningTitle => 'Keep Unloud running';
 
   @override
-  String get screenPause => 'Paused';
+  String get keepRunningBody =>
+      'Some phones close apps in the background to save battery. If blocking stops working, allow Unloud to run in the background.';
 
   @override
-  String get continueLabel => 'Continue';
+  String get keepRunningSteps =>
+      'Settings › Apps › Unloud › Battery › Unrestricted';
 
   @override
-  String get backLabel => 'Back';
+  String get keepRunningOem =>
+      'On Xiaomi, Realme, Oppo and Vivo, also turn on Autostart for Unloud.';
+
+  @override
+  String get paywallTitle => 'Turn your phone down.';
+
+  @override
+  String get paywallSubtitle => 'Everything in Unloud, free for 3 days.';
+
+  @override
+  String get benefitBlock => 'Block loud apps and websites';
+
+  @override
+  String get benefitQuiet => 'Quiet hours for sleep, mornings, work';
+
+  @override
+  String get benefitLimits => 'Daily limits on every app';
+
+  @override
+  String get benefitInsights => 'Focus sessions, insights, daily receipts';
+
+  @override
+  String get planYearly => 'Yearly';
+
+  @override
+  String planYearlySub(String perMonth) {
+    return '$perMonth a month · 3 days free';
+  }
+
+  @override
+  String get planMonthly => 'Monthly';
+
+  @override
+  String get planMonthlySub => 'Billed every month';
+
+  @override
+  String get startTrial => 'Start 3-day free trial';
+
+  @override
+  String trialFinePrint(String price) {
+    return 'Free for 3 days, then $price/year. Cancel anytime in Google Play.';
+  }
+
+  @override
+  String monthlyFinePrint(String price) {
+    return '$price/month. Cancel anytime in Google Play.';
+  }
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get terms => 'Terms';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String quietDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quiet days',
+      one: '1 quiet day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noiseCaption => 'Scroll and it gets noisy. Rest and it settles.';
+
+  @override
+  String get statLoudTime => 'Loud time';
+
+  @override
+  String get statPickups => 'Pickups';
+
+  @override
+  String get statLeftToday => 'Left today';
+
+  @override
+  String get loudAppsToday => 'Loud apps today';
+
+  @override
+  String get goQuiet => 'Go quiet';
+
+  @override
+  String get rulesTitle => 'Quiet rules';
+
+  @override
+  String get newRule => 'New rule';
+
+  @override
+  String get sectionQuietHours => 'Quiet hours';
+
+  @override
+  String get sectionDailyLimits => 'Daily limits';
+
+  @override
+  String get sectionProtection => 'Protection';
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get strictMode => 'Strict mode';
+
+  @override
+  String get strictModeSub => 'No unlocks during quiet hours';
+
+  @override
+  String get editRuleTitle => 'Quiet hours';
+
+  @override
+  String get newRuleTitle => 'New quiet hours';
+
+  @override
+  String get ruleName => 'Name';
+
+  @override
+  String get ruleStarts => 'Starts';
+
+  @override
+  String get ruleEnds => 'Ends';
+
+  @override
+  String get ruleDays => 'Days';
+
+  @override
+  String get ruleApps => 'Apps';
+
+  @override
+  String get ruleAllLoudApps => 'All loud apps';
+
+  @override
+  String get deleteRule => 'Delete rule';
+
+  @override
+  String get newRuleDefaultName => 'Quiet time';
+
+  @override
+  String get weekdayLetters => 'M,T,W,T,F,S,S';
+
+  @override
+  String get weekdayNames =>
+      'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday';
+
+  @override
+  String get editLimitTitle => 'Daily limit';
+
+  @override
+  String editLimitBody(int minutes, String app) {
+    return 'After $minutes minutes a day, $app stays quiet until midnight.';
+  }
+
+  @override
+  String get decrease => 'Decrease';
+
+  @override
+  String get increase => 'Increase';
+
+  @override
+  String get focusSetupTitle => 'Go quiet';
+
+  @override
+  String get focusSetupBody =>
+      'Every loud app stays blocked until the timer ends.';
+
+  @override
+  String get focusLength => 'Length';
+
+  @override
+  String get focusCustom => 'Custom';
+
+  @override
+  String get focusLabel => 'Label';
+
+  @override
+  String get focusDefaultLabel => 'Deep work';
+
+  @override
+  String get focusStrictSub => 'No way to end early';
+
+  @override
+  String get focusStart => 'Start';
+
+  @override
+  String get goingQuiet => 'Going quiet';
+
+  @override
+  String focusOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String focusSilenced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps silenced',
+      one: '1 app silenced',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holdToEnd => 'Hold to end early';
+
+  @override
+  String get holdToEndAction => 'end the session early';
+
+  @override
+  String focusStrictLine(String time) {
+    return 'Strict mode · no unlocks till $time';
+  }
+
+  @override
+  String focusDone(int minutes) {
+    return 'You were quiet for $minutes minutes.';
+  }
+
+  @override
+  String get reasonLimit => 'Daily limit';
+
+  @override
+  String get reasonQuietHours => 'Quiet hours';
+
+  @override
+  String get reasonFocus => 'Going quiet';
+
+  @override
+  String pauseTitleLimit(String app) {
+    return '$app is quiet for today.';
+  }
+
+  @override
+  String pauseTitleQuiet(String app, String time) {
+    return '$app is quiet until $time.';
+  }
+
+  @override
+  String pauseTitleFocus(int minutes) {
+    return 'You\'re going quiet. $minutes min left.';
+  }
+
+  @override
+  String pauseBodyLimit(int used, int limit) {
+    return 'You\'ve used $used of $limit minutes. It opens again at midnight.';
+  }
+
+  @override
+  String get pauseBodyQuiet =>
+      'Your quiet hours are on. Loud apps open again when they end.';
+
+  @override
+  String get pauseBodyFocus =>
+      'Every loud app is resting until your session ends.';
+
+  @override
+  String get breatheIn => 'Breathe in';
+
+  @override
+  String get breatheOut => 'Breathe out';
+
+  @override
+  String get breathCaption => 'One slow breath before you decide.';
+
+  @override
+  String closeApp(String app) {
+    return 'Close $app';
+  }
+
+  @override
+  String get openAnywayFor => 'Open anyway for';
+
+  @override
+  String holdToOpen(int minutes) {
+    return 'Hold to open for $minutes min';
+  }
+
+  @override
+  String holdToOpenAction(String app, int minutes) {
+    return 'open $app for $minutes minutes';
+  }
+
+  @override
+  String unlocksLeft(int left, int max) {
+    return '$left of $max unlocks left today';
+  }
+
+  @override
+  String get strictIsOn => 'Strict mode is on';
+
+  @override
+  String get noUnlocksLeft => 'No unlocks left today';
+
+  @override
+  String minuteChip(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get loudTimeLast7 => 'loud time, last 7 days';
+
+  @override
+  String get loudTimeLast30 => 'loud time, last 30 days';
+
+  @override
+  String vsWeekBefore(String delta) {
+    return '$delta vs the week before';
+  }
+
+  @override
+  String vsMonthBefore(String delta) {
+    return '$delta vs the month before';
+  }
+
+  @override
+  String chartSemantics(int days, String today) {
+    return 'Loud time per day for the last $days days; today is $today';
+  }
+
+  @override
+  String get todaysReceipt => 'Today\'s receipt';
+
+  @override
+  String get opensBlocked => 'Opens blocked';
+
+  @override
+  String get loudTimeTotal => 'Loud time';
+
+  @override
+  String get shareReceipt => 'Share receipt';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get sectionAccount => 'Account';
+
+  @override
+  String get accountGuest => 'Guest';
+
+  @override
+  String get accountGuestSub =>
+      'Sign in with Google to keep your plan on a new phone';
+
+  @override
+  String get sectionSubscription => 'Subscription';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get manageSubscription => 'Manage subscription';
+
+  @override
+  String get billingInfo => 'Billing info';
+
+  @override
+  String get sectionHelp => 'Help';
+
+  @override
+  String get keepRunningRow => 'Keep Unloud running';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get termsOfService => 'Terms of service';
+
+  @override
+  String get contactSupport => 'Contact support';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get designGallery => 'Design gallery';
+
+  @override
+  String get billingInfoTitle => 'Billing info';
+
+  @override
+  String get billingInfoBody =>
+      'In India and some other countries you can pay for Unloud with Google Play or directly with Unloud through Razorpay (UPI, cards). Prices are the same. Payments made through Unloud are managed from this Settings screen; Google Play payments are managed in Google Play.';
+
+  @override
+  String get galleryTitle => 'Design gallery';
+
+  @override
+  String get galleryBody => 'Every screen with fake data. Debug builds only.';
 }

@@ -2,9 +2,9 @@
 abstract final class Routes {
   static const welcome = '/welcome';
   static const onboardingUsage = '/onboarding/usage';
+  static const onboardingApps = '/onboarding/apps';
   static const onboardingOverlay = '/onboarding/overlay';
   static const onboardingNotifications = '/onboarding/notifications';
-  static const onboardingApps = '/onboarding/apps';
   static const onboardingKeepRunning = '/onboarding/keep-running';
   static const paywall = '/paywall';
   static const billingInfo = '/billing-info';
@@ -16,4 +16,9 @@ abstract final class Routes {
   static const focusSetup = '/focus';
   static const focusRunning = '/focus/running';
   static const settings = '/settings';
+  static const keepRunningHelp = '/settings/keep-running';
+
+  /// Debug-only design gallery and pause-screen previews.
+  static const gallery = '/debug/gallery';
+  static const pausePreview = '/debug/pause/:reason';
 }
