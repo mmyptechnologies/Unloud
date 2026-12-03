@@ -46,3 +46,11 @@ Deviations from the kit docs, and choices the docs left open.
 - Today on iOS: Screen Time access, pick apps, focus sessions shield the picked apps. Next: a DeviceActivityMonitor extension for quiet hours and daily limits, and a ShieldConfiguration extension for the Unloud pause look.
 - Shipping needs the Family Controls (Distribution) entitlement, which the account holder requests from Apple for the app id. Debug builds work on a device with a development profile.
 - CI compiles iOS with `flutter build ios --debug --no-codesign` on macOS.
+
+## M3 + M4 wiring (real data)
+- `deviceDataProvider` is true only in `main()`. Tests, the gallery's screenshots and widget tests run on fake data by default; `test/device_flow_test.dart` runs the real-data paths against a mocked native channel.
+- Rules, onboarding state and app names are saved in SharedPreferences on the phone (`lib/data/device.dart` keys) and every rules change is sent to the engine with `saveRules`. Nothing goes to Firebase.
+- Until billing (M7), `proProvider` is true so the engine blocks for everyone. M7 replaces it with the server-verified entitlement.
+- Quiet-day streak counts days since onboarding finished (`installed_on`), so days before setup don't inflate it.
+- Phone-brand help on Keep Unloud running uses `Build.MANUFACTURER` and tries the known autostart screens (`Autostart.kt`), falling back to the app's settings page.
+- iPhone: onboarding is Screen Time access, then Apple's picker; overlay, notifications and Keep running are skipped. Today has no usage numbers on iPhone yet (needs a DeviceActivityReport extension).

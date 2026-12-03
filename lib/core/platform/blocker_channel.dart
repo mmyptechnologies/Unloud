@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../data/models.dart';
+import '../../data/rules_json.dart';
+import '../../features/today/noise_score.dart';
 
 /// Dart side of the native blocking engine: MethodChannel
 /// "app.unloud/blocker" and EventChannel "app.unloud/blocker/events"
@@ -116,7 +118,31 @@ class BlockerChannel {
     return m?['ok'] == true;
   }
 
+  Future<NativeFocus?> focusState() async {
+    final m = await _call<Map<Object?, Object?>>('focusState');
+    if (m == null) return null;
+    return NativeFocus(
+      running: m['running'] == true,
+      endsAt: DateTime.fromMillisecondsSinceEpoch(
+        (m['endsAtMs'] as num?)?.toInt() ?? 0,
+      ),
+      strict: m['strict'] == true,
+      label: (m['label'] as String?) ?? '',
+      minutes: (m['minutes'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   Future<void> goHome() => _call<void>('goHome');
+
+  /// Android: lower-case `Build.MANUFACTURER`, e.g. "xiaomi"; null elsewhere.
+  Future<String?> manufacturer() async {
+    final m = await _call<Map<Object?, Object?>>('deviceInfo');
+    return m?['manufacturer'] as String?;
+  }
+
+  /// Android: opens the phone maker's autostart screen. False if none.
+  Future<bool> openAutostart() async =>
+      await _call<bool>('openAutostart') ?? false;
 
   /// What the shield is blocking right now, or null if nothing is.
   Future<ShieldContext?> shieldContext() async {
@@ -145,32 +171,6 @@ class BlockerChannel {
       Map<String, Object?>.from((m['data'] as Map?) ?? const {}),
     );
   });
-}
-
-/// The rules JSON the native engine reads (docs/03-architecture.md).
-Map<String, Object?> rulesToJson(Rules r, {required bool pro}) {
-  String hhmm(int minutes) =>
-      '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
-      '${(minutes % 60).toString().padLeft(2, '0')}';
-  return {
-    'loudApps': r.loudApps,
-    'limits': r.limits,
-    'quietHours': [
-      for (final q in r.quietHours)
-        {
-          'id': q.id,
-          'name': q.name,
-          'start': hhmm(q.start),
-          'end': hhmm(q.end),
-          'days': (q.days.toList()..sort()),
-          'enabled': q.enabled,
-          'apps': 'all',
-        },
-    ],
-    'strict': r.strict,
-    'maxUnlocksPerDay': r.maxUnlocksPerDay,
-    'pro': pro,
-  };
 }
 
 class BlockerEvent {
@@ -213,6 +213,7 @@ class NativeTodayStats {
     required this.pickups,
     required this.perApp,
     required this.blockedOpens,
+    this.intervals = const [],
   });
 
   factory NativeTodayStats.fromMap(Map<Object?, Object?> m) => NativeTodayStats(
@@ -229,6 +230,9 @@ class NativeTodayStats {
   final int pickups;
   final Map<String, int> perApp;
   final int blockedOpens;
+
+  /// Merged loud-app foreground intervals today, for the noise score.
+  final List<UsageInterval> intervals;
 }
 
 class PickedCount {
@@ -245,4 +249,20 @@ class PickedCount {
   final int websites;
 
   bool get isEmpty => apps + categories + websites == 0;
+}
+
+class NativeFocus {
+  const NativeFocus({
+    required this.running,
+    required this.endsAt,
+    required this.strict,
+    required this.label,
+    required this.minutes,
+  });
+
+  final bool running;
+  final DateTime endsAt;
+  final bool strict;
+  final String label;
+  final int minutes;
 }

@@ -3,8 +3,10 @@
 package app.unloud.channel
 
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import app.unloud.blocker.Autostart
 import app.unloud.blocker.BlockReason
 import app.unloud.blocker.BlockerEvents
 import app.unloud.blocker.Permissions
@@ -105,6 +107,8 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
                 null
             }
             "shieldContext" -> shieldContext()
+            "deviceInfo" -> mapOf("manufacturer" to Build.MANUFACTURER.lowercase(), "sdk" to Build.VERSION.SDK_INT)
+            "openAutostart" -> Autostart.open(ctx)
             else -> throw NotImplementedError()
         }
 

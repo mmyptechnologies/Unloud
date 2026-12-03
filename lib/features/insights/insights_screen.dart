@@ -8,7 +8,6 @@ import '../../core/ui/choice_widgets.dart';
 import '../../core/ui/data_widgets.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
-import '../../data/fake_data.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -24,16 +23,22 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   int _range = 0; // 0 week, 1 month
 
   @override
+  void initState() {
+    super.initState();
+    ref.read(historyProvider.notifier).refresh();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
     final stats = ref.watch(todayStatsProvider);
     final week = _range == 0;
-    final values = week ? FakeData.week : FakeData.month;
+    final history = ref.watch(historyProvider);
+    final values = week ? history.week : history.month;
     final total = values.fold<int>(0, (a, b) => a + b);
     final delta =
-        total -
-        (week ? FakeData.previousWeekTotal : FakeData.previousMonthTotal);
+        total - (week ? history.previousWeekTotal : history.previousMonthTotal);
     final labels = week
         ? [
             for (var i = 6; i >= 0; i--)
@@ -96,7 +101,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             date: formatReceiptDate(now),
             lines: [
               for (final e in top.take(3))
-                (FakeData.labelOf(e.key), formatMinutes(e.value)),
+                (ref.watch(appLabelProvider(e.key)), formatMinutes(e.value)),
               (l10n.opensBlocked, '${stats.blockedOpens}'),
             ],
             totalLabel: l10n.loudTimeTotal,

@@ -526,4 +526,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryBody => 'Every screen with fake data. Debug builds only.';
+
+  @override
+  String get permScreenTimeTitle => 'Unloud needs Screen Time access';
+
+  @override
+  String get permScreenTimeBody =>
+      'Unloud uses Apple\'s Screen Time to pause the apps you pick. Apple keeps that list private: Unloud never sees which apps you use.';
+
+  @override
+  String get permAllow => 'Allow Screen Time';
+
+  @override
+  String get permDeniedUsage =>
+      'Without usage access Unloud can\'t see your loud apps, so it can\'t block them. You can turn it on later from Settings.';
+
+  @override
+  String get permDeniedOverlay =>
+      'Without this Unloud can\'t show the pause screen, so blocked apps stay open. You can turn it on later from Settings.';
+
+  @override
+  String get permDeniedNotifications =>
+      'You won\'t get a warning before a limit runs out or a note when a quiet session ends.';
+
+  @override
+  String get permDeniedScreenTime =>
+      'Without Screen Time access Unloud can\'t pause apps on this iPhone. You can allow it later in Settings.';
+
+  @override
+  String get loadingApps => 'Loading your apps…';
+
+  @override
+  String get pickIosBody =>
+      'Choose the apps you open without thinking. Apple\'s picker keeps your choices private, even from Unloud.';
+
+  @override
+  String get pickIosChoose => 'Choose apps';
+
+  @override
+  String get pickIosChange => 'Change apps';
+
+  @override
+  String pickIosSummary(int apps, int categories) {
+    String _temp0 = intl.Intl.pluralLogic(
+      apps,
+      locale: localeName,
+      other: '$apps apps',
+      one: '1 app',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categories',
+      one: '1 category',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get keepRunningAllow => 'Allow background running';
+
+  @override
+  String get keepRunningAllowed => 'Background running is allowed';
+
+  @override
+  String get keepRunningOpenAutostart => 'Open autostart settings';
+
+  @override
+  String get keepRunningXiaomi =>
+      'Security app › Permissions › Autostart › turn on Unloud. Then Settings › Apps › Unloud › Battery saver › No restrictions.';
+
+  @override
+  String get keepRunningOppo =>
+      'Settings › Apps › Unloud › Battery usage › turn on Allow background activity and Allow auto launch.';
+
+  @override
+  String get keepRunningVivo =>
+      'i Manager › App manager › Autostart manager › turn on Unloud. Then Settings › Battery › Background power consumption › allow Unloud.';
+
+  @override
+  String get keepRunningSamsung =>
+      'Settings › Battery › Background usage limits › Never sleeping apps › add Unloud.';
+
+  @override
+  String get keepRunningOnePlus =>
+      'Settings › Battery › Battery optimisation › Unloud › Don\'t optimise. Then Settings › Apps › Unloud › turn on Auto-launch.';
+
+  @override
+  String get blockingOff =>
+      'Blocking is off: Unloud needs usage access and display over other apps.';
+
+  @override
+  String get fixPermissions => 'Fix';
 }

@@ -2,29 +2,85 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/onboarding_state.dart';
-import '../../app/routes.dart';
+import '../../core/platform/blocker_provider.dart';
 import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
+import '../../data/device.dart';
 import '../../l10n/app_localizations.dart';
+import 'onboarding_flow.dart';
 import 'onboarding_header.dart';
+
+/// Phone makers that close background apps, and their autostart steps.
+enum Oem { xiaomi, oppo, vivo, samsung, oneplus, other }
+
+Oem oemFor(String? manufacturer) => switch (manufacturer?.toLowerCase()) {
+  'xiaomi' || 'redmi' || 'poco' => Oem.xiaomi,
+  'oppo' || 'realme' => Oem.oppo,
+  'vivo' || 'iqoo' => Oem.vivo,
+  'samsung' => Oem.samsung,
+  'oneplus' => Oem.oneplus,
+  _ => Oem.other,
+};
+
+final _oemProvider = FutureProvider<Oem>((ref) async {
+  if (!ref.watch(deviceDataProvider)) return Oem.other;
+  return oemFor(await ref.read(blockerChannelProvider).manufacturer());
+});
 
 /// Battery / autostart help. In onboarding it leads to the paywall; from
 /// Settings it is a plain help page.
-class KeepRunningScreen extends ConsumerWidget {
+class KeepRunningScreen extends ConsumerStatefulWidget {
   const KeepRunningScreen({super.key, this.inOnboarding = true});
 
   final bool inOnboarding;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KeepRunningScreen> createState() => _KeepRunningState();
+}
+
+class _KeepRunningState extends ConsumerState<KeepRunningScreen> {
+  late final AppLifecycleListener _life;
+  bool? _unrestricted;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    if (!ref.read(deviceDataProvider)) return;
+    final p = await ref.read(blockerChannelProvider).permissions();
+    if (mounted) setState(() => _unrestricted = p.batteryUnrestricted);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final device = ref.watch(deviceDataProvider);
+    final oem = ref.watch(_oemProvider).value ?? Oem.other;
+    final steps = switch (oem) {
+      Oem.xiaomi => l10n.keepRunningXiaomi,
+      Oem.oppo => l10n.keepRunningOppo,
+      Oem.vivo => l10n.keepRunningVivo,
+      Oem.samsung => l10n.keepRunningSamsung,
+      Oem.oneplus => l10n.keepRunningOnePlus,
+      Oem.other => l10n.keepRunningSteps,
+    };
+    final ch = ref.read(blockerChannelProvider);
     return Scaffold(
       body: UScreen(
         top: [
-          if (inOnboarding)
+          if (widget.inOnboarding)
             const OnboardingHeader(step: 2)
           else
             Align(
@@ -61,24 +117,56 @@ class KeepRunningScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(URadius.card),
             ),
             child: Text(
-              l10n.keepRunningSteps,
+              steps,
               style: UText.mono13.copyWith(color: UColors.ink),
             ),
           ),
-          const SizedBox(height: USpace.md),
-          Text(
-            l10n.keepRunningOem,
-            style: UText.small.copyWith(color: UColors.muted),
-          ),
+          if (oem == Oem.other) ...[
+            const SizedBox(height: USpace.md),
+            Text(
+              l10n.keepRunningOem,
+              style: UText.small.copyWith(color: UColors.muted),
+            ),
+          ],
+          if (device) ...[
+            const SizedBox(height: USpace.xl),
+            if (_unrestricted == true)
+              Row(
+                children: [
+                  const UIcon(UIcons.check, size: 16, color: UColors.calm),
+                  const SizedBox(width: USpace.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.keepRunningAllowed,
+                      style: UText.body.copyWith(color: UColors.calm),
+                    ),
+                  ),
+                ],
+              )
+            else
+              SecondaryButton(
+                label: l10n.keepRunningAllow,
+                onPressed: () => ch.openSettings('battery'),
+              ),
+            if (oem != Oem.other) ...[
+              const SizedBox(height: USpace.md),
+              SecondaryButton(
+                label: l10n.keepRunningOpenAutostart,
+                onPressed: () async {
+                  // Falls back to the app's own settings page.
+                  if (!await ch.openAutostart()) {
+                    await ch.openSettings('appDetails');
+                  }
+                },
+              ),
+            ],
+          ],
         ],
         bottom: [
-          if (inOnboarding)
+          if (widget.inOnboarding)
             PrimaryButton(
               label: l10n.continueLabel,
-              onPressed: () {
-                ref.read(onboardingDoneProvider.notifier).complete();
-                context.go('${Routes.paywall}?source=onboarding');
-              },
+              onPressed: () => finishOnboarding(context, ref),
             ),
         ],
       ),

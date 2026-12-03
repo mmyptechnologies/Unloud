@@ -963,6 +963,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every screen with fake data. Debug builds only.'**
   String get galleryBody;
+
+  /// No description provided for @permScreenTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unloud needs Screen Time access'**
+  String get permScreenTimeTitle;
+
+  /// No description provided for @permScreenTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unloud uses Apple\'s Screen Time to pause the apps you pick. Apple keeps that list private: Unloud never sees which apps you use.'**
+  String get permScreenTimeBody;
+
+  /// No description provided for @permAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Screen Time'**
+  String get permAllow;
+
+  /// No description provided for @permDeniedUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Without usage access Unloud can\'t see your loud apps, so it can\'t block them. You can turn it on later from Settings.'**
+  String get permDeniedUsage;
+
+  /// No description provided for @permDeniedOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this Unloud can\'t show the pause screen, so blocked apps stay open. You can turn it on later from Settings.'**
+  String get permDeniedOverlay;
+
+  /// No description provided for @permDeniedNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t get a warning before a limit runs out or a note when a quiet session ends.'**
+  String get permDeniedNotifications;
+
+  /// No description provided for @permDeniedScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Without Screen Time access Unloud can\'t pause apps on this iPhone. You can allow it later in Settings.'**
+  String get permDeniedScreenTime;
+
+  /// No description provided for @loadingApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your apps…'**
+  String get loadingApps;
+
+  /// No description provided for @pickIosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the apps you open without thinking. Apple\'s picker keeps your choices private, even from Unloud.'**
+  String get pickIosBody;
+
+  /// No description provided for @pickIosChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose apps'**
+  String get pickIosChoose;
+
+  /// No description provided for @pickIosChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change apps'**
+  String get pickIosChange;
+
+  /// No description provided for @pickIosSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{apps, plural, =1{1 app} other{{apps} apps}} · {categories, plural, =1{1 category} other{{categories} categories}}'**
+  String pickIosSummary(int apps, int categories);
+
+  /// No description provided for @keepRunningAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow background running'**
+  String get keepRunningAllow;
+
+  /// No description provided for @keepRunningAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Background running is allowed'**
+  String get keepRunningAllowed;
+
+  /// No description provided for @keepRunningOpenAutostart.
+  ///
+  /// In en, this message translates to:
+  /// **'Open autostart settings'**
+  String get keepRunningOpenAutostart;
+
+  /// No description provided for @keepRunningXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Security app › Permissions › Autostart › turn on Unloud. Then Settings › Apps › Unloud › Battery saver › No restrictions.'**
+  String get keepRunningXiaomi;
+
+  /// No description provided for @keepRunningOppo.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings › Apps › Unloud › Battery usage › turn on Allow background activity and Allow auto launch.'**
+  String get keepRunningOppo;
+
+  /// No description provided for @keepRunningVivo.
+  ///
+  /// In en, this message translates to:
+  /// **'i Manager › App manager › Autostart manager › turn on Unloud. Then Settings › Battery › Background power consumption › allow Unloud.'**
+  String get keepRunningVivo;
+
+  /// No description provided for @keepRunningSamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings › Battery › Background usage limits › Never sleeping apps › add Unloud.'**
+  String get keepRunningSamsung;
+
+  /// No description provided for @keepRunningOnePlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings › Battery › Battery optimisation › Unloud › Don\'t optimise. Then Settings › Apps › Unloud › turn on Auto-launch.'**
+  String get keepRunningOnePlus;
+
+  /// No description provided for @blockingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking is off: Unloud needs usage access and display over other apps.'**
+  String get blockingOff;
+
+  /// No description provided for @fixPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get fixPermissions;
 }
 
 class _AppLocalizationsDelegate

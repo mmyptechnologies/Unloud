@@ -14,8 +14,16 @@
   "settingsTooltip": "Settings",
   "comingLater": "This arrives in a later update.",
   "stepOf": "Step {step} of {total}",
-  "@stepOf": { "placeholders": { "step": { "type": "int" }, "total": { "type": "int" } } },
-
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "permUsageTitle": "Unloud needs Usage Access",
   "permUsageBody": "To block the apps you picked, Unloud checks which app is open and how long you've used it today.",
   "permOverlayTitle": "Unloud needs to display over other apps",
@@ -24,20 +32,29 @@
   "permNotificationsBody": "Unloud tells you when a limit is about to run out and when a quiet session ends. Nothing else.",
   "permStaysOnPhone": "This information stays on your phone and is never uploaded.",
   "permContinue": "Continue to settings",
-
   "pickTitle": "What makes your day loud?",
   "pickBody": "Pick the apps you open without thinking. Unloud only listens to these.",
   "pickPerDay": "{time} a day",
-  "@pickPerDay": { "placeholders": { "time": { "type": "String" } } },
+  "@pickPerDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pickSelected": "{count, plural, =0{No apps selected} =1{1 app selected} other{{count} apps selected}}",
-  "@pickSelected": { "placeholders": { "count": { "type": "int" } } },
+  "@pickSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "privacyLine": "Your usage never leaves your phone.",
-
   "keepRunningTitle": "Keep Unloud running",
   "keepRunningBody": "Some phones close apps in the background to save battery. If blocking stops working, allow Unloud to run in the background.",
   "keepRunningSteps": "Settings › Apps › Unloud › Battery › Unrestricted",
   "keepRunningOem": "On Xiaomi, Realme, Oppo and Vivo, also turn on Autostart for Unloud.",
-
   "paywallTitle": "Turn your phone down.",
   "paywallSubtitle": "Everything in Unloud, free for 3 days.",
   "benefitBlock": "Block loud apps and websites",
@@ -46,34 +63,62 @@
   "benefitInsights": "Focus sessions, insights, daily receipts",
   "planYearly": "Yearly",
   "planYearlySub": "{perMonth} a month · 3 days free",
-  "@planYearlySub": { "placeholders": { "perMonth": { "type": "String" } } },
+  "@planYearlySub": {
+    "placeholders": {
+      "perMonth": {
+        "type": "String"
+      }
+    }
+  },
   "planMonthly": "Monthly",
   "planMonthlySub": "Billed every month",
   "startTrial": "Start 3-day free trial",
   "trialFinePrint": "Free for 3 days, then {price}/year. Cancel anytime in Google Play.",
-  "@trialFinePrint": { "placeholders": { "price": { "type": "String" } } },
+  "@trialFinePrint": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "monthlyFinePrint": "{price}/month. Cancel anytime in Google Play.",
-  "@monthlyFinePrint": { "placeholders": { "price": { "type": "String" } } },
+  "@monthlyFinePrint": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "restore": "Restore",
   "terms": "Terms",
   "privacy": "Privacy",
-
   "quietDays": "{count, plural, =1{1 quiet day} other{{count} quiet days}}",
-  "@quietDays": { "placeholders": { "count": { "type": "int" } } },
+  "@quietDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noiseCaption": "Scroll and it gets noisy. Rest and it settles.",
   "statLoudTime": "Loud time",
   "statPickups": "Pickups",
   "statLeftToday": "Left today",
   "loudAppsToday": "Loud apps today",
   "goQuiet": "Go quiet",
-
   "rulesTitle": "Quiet rules",
   "newRule": "New rule",
   "sectionQuietHours": "Quiet hours",
   "sectionDailyLimits": "Daily limits",
   "sectionProtection": "Protection",
   "minutesShort": "{minutes} min",
-  "@minutesShort": { "placeholders": { "minutes": { "type": "int" } } },
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "strictMode": "Strict mode",
   "strictModeSub": "No unlocks during quiet hours",
   "editRuleTitle": "Quiet hours",
@@ -90,10 +135,18 @@
   "weekdayNames": "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
   "editLimitTitle": "Daily limit",
   "editLimitBody": "After {minutes} minutes a day, {app} stays quiet until midnight.",
-  "@editLimitBody": { "placeholders": { "minutes": { "type": "int" }, "app": { "type": "String" } } },
+  "@editLimitBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "decrease": "Decrease",
   "increase": "Increase",
-
   "focusSetupTitle": "Go quiet",
   "focusSetupBody": "Every loud app stays blocked until the timer ends.",
   "focusLength": "Length",
@@ -104,62 +157,170 @@
   "focusStart": "Start",
   "goingQuiet": "Going quiet",
   "focusOf": "of {total}",
-  "@focusOf": { "placeholders": { "total": { "type": "String" } } },
+  "@focusOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "focusSilenced": "{count, plural, =1{1 app silenced} other{{count} apps silenced}}",
-  "@focusSilenced": { "placeholders": { "count": { "type": "int" } } },
+  "@focusSilenced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "holdToEnd": "Hold to end early",
   "holdToEndAction": "end the session early",
   "focusStrictLine": "Strict mode · no unlocks till {time}",
-  "@focusStrictLine": { "placeholders": { "time": { "type": "String" } } },
+  "@focusStrictLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "focusDone": "You were quiet for {minutes} minutes.",
-  "@focusDone": { "placeholders": { "minutes": { "type": "int" } } },
-
+  "@focusDone": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "reasonLimit": "Daily limit",
   "reasonQuietHours": "Quiet hours",
   "reasonFocus": "Going quiet",
   "pauseTitleLimit": "{app} is quiet for today.",
-  "@pauseTitleLimit": { "placeholders": { "app": { "type": "String" } } },
+  "@pauseTitleLimit": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "pauseTitleQuiet": "{app} is quiet until {time}.",
-  "@pauseTitleQuiet": { "placeholders": { "app": { "type": "String" }, "time": { "type": "String" } } },
+  "@pauseTitleQuiet": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pauseTitleFocus": "You're going quiet. {minutes} min left.",
-  "@pauseTitleFocus": { "placeholders": { "minutes": { "type": "int" } } },
+  "@pauseTitleFocus": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "pauseBodyLimit": "You've used {used} of {limit} minutes. It opens again at midnight.",
-  "@pauseBodyLimit": { "placeholders": { "used": { "type": "int" }, "limit": { "type": "int" } } },
+  "@pauseBodyLimit": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "pauseBodyQuiet": "Your quiet hours are on. Loud apps open again when they end.",
   "pauseBodyFocus": "Every loud app is resting until your session ends.",
   "breatheIn": "Breathe in",
   "breatheOut": "Breathe out",
   "breathCaption": "One slow breath before you decide.",
   "closeApp": "Close {app}",
-  "@closeApp": { "placeholders": { "app": { "type": "String" } } },
+  "@closeApp": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "openAnywayFor": "Open anyway for",
   "holdToOpen": "Hold to open for {minutes} min",
-  "@holdToOpen": { "placeholders": { "minutes": { "type": "int" } } },
+  "@holdToOpen": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "holdToOpenAction": "open {app} for {minutes} minutes",
-  "@holdToOpenAction": { "placeholders": { "app": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@holdToOpenAction": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "unlocksLeft": "{left} of {max} unlocks left today",
-  "@unlocksLeft": { "placeholders": { "left": { "type": "int" }, "max": { "type": "int" } } },
+  "@unlocksLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "strictIsOn": "Strict mode is on",
   "noUnlocksLeft": "No unlocks left today",
   "minuteChip": "{minutes}m",
-  "@minuteChip": { "placeholders": { "minutes": { "type": "int" } } },
-
+  "@minuteChip": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "insightsTitle": "Insights",
   "week": "Week",
   "month": "Month",
   "loudTimeLast7": "loud time, last 7 days",
   "loudTimeLast30": "loud time, last 30 days",
   "vsWeekBefore": "{delta} vs the week before",
-  "@vsWeekBefore": { "placeholders": { "delta": { "type": "String" } } },
+  "@vsWeekBefore": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "vsMonthBefore": "{delta} vs the month before",
-  "@vsMonthBefore": { "placeholders": { "delta": { "type": "String" } } },
+  "@vsMonthBefore": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "chartSemantics": "Loud time per day for the last {days} days; today is {today}",
-  "@chartSemantics": { "placeholders": { "days": { "type": "int" }, "today": { "type": "String" } } },
+  "@chartSemantics": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "today": {
+        "type": "String"
+      }
+    }
+  },
   "todaysReceipt": "Today's receipt",
   "opensBlocked": "Opens blocked",
   "loudTimeTotal": "Loud time",
   "shareReceipt": "Share receipt",
-
   "settingsTitle": "Settings",
   "sectionAccount": "Account",
   "accountGuest": "Guest",
@@ -178,7 +339,38 @@
   "designGallery": "Design gallery",
   "billingInfoTitle": "Billing info",
   "billingInfoBody": "In India and some other countries you can pay for Unloud with Google Play or directly with Unloud through Razorpay (UPI, cards). Prices are the same. Payments made through Unloud are managed from this Settings screen; Google Play payments are managed in Google Play.",
-
   "galleryTitle": "Design gallery",
-  "galleryBody": "Every screen with fake data. Debug builds only."
+  "galleryBody": "Every screen with fake data. Debug builds only.",
+  "permScreenTimeTitle": "Unloud needs Screen Time access",
+  "permScreenTimeBody": "Unloud uses Apple's Screen Time to pause the apps you pick. Apple keeps that list private: Unloud never sees which apps you use.",
+  "permAllow": "Allow Screen Time",
+  "permDeniedUsage": "Without usage access Unloud can't see your loud apps, so it can't block them. You can turn it on later from Settings.",
+  "permDeniedOverlay": "Without this Unloud can't show the pause screen, so blocked apps stay open. You can turn it on later from Settings.",
+  "permDeniedNotifications": "You won't get a warning before a limit runs out or a note when a quiet session ends.",
+  "permDeniedScreenTime": "Without Screen Time access Unloud can't pause apps on this iPhone. You can allow it later in Settings.",
+  "loadingApps": "Loading your apps…",
+  "pickIosBody": "Choose the apps you open without thinking. Apple's picker keeps your choices private, even from Unloud.",
+  "pickIosChoose": "Choose apps",
+  "pickIosChange": "Change apps",
+  "pickIosSummary": "{apps, plural, =1{1 app} other{{apps} apps}} · {categories, plural, =1{1 category} other{{categories} categories}}",
+  "@pickIosSummary": {
+    "placeholders": {
+      "apps": {
+        "type": "int"
+      },
+      "categories": {
+        "type": "int"
+      }
+    }
+  },
+  "keepRunningAllow": "Allow background running",
+  "keepRunningAllowed": "Background running is allowed",
+  "keepRunningOpenAutostart": "Open autostart settings",
+  "keepRunningXiaomi": "Security app › Permissions › Autostart › turn on Unloud. Then Settings › Apps › Unloud › Battery saver › No restrictions.",
+  "keepRunningOppo": "Settings › Apps › Unloud › Battery usage › turn on Allow background activity and Allow auto launch.",
+  "keepRunningVivo": "i Manager › App manager › Autostart manager › turn on Unloud. Then Settings › Battery › Background power consumption › allow Unloud.",
+  "keepRunningSamsung": "Settings › Battery › Background usage limits › Never sleeping apps › add Unloud.",
+  "keepRunningOnePlus": "Settings › Battery › Battery optimisation › Unloud › Don't optimise. Then Settings › Apps › Unloud › turn on Auto-launch.",
+  "blockingOff": "Blocking is off: Unloud needs usage access and display over other apps.",
+  "fixPermissions": "Fix"
 }

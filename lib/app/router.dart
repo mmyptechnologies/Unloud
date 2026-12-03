@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/ui/bottom_nav.dart';
+import '../data/device.dart';
 import '../data/fake_data.dart';
 import '../data/models.dart';
 import '../features/focus/focus_screens.dart';
@@ -31,7 +32,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: path, builder: (_, _) => build());
 
   return GoRouter(
-    initialLocation: Routes.welcome,
+    initialLocation: onboardingDone.value ? Routes.today : Routes.welcome,
     refreshListenable: onboardingDone,
     // Gates from docs/03-architecture.md. The usage-access and Pro gates
     // arrive with permissions (M3) and entitlements (M7).
@@ -48,8 +49,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.welcome, () => const WelcomeScreen()),
       simple(
         Routes.onboardingUsage,
-        () => const PermissionScreen(
-          kind: PermissionKind.usage,
+        () => PermissionScreen(
+          // iPhone: one Screen Time request replaces Android's permissions.
+          kind: ref.read(isIosProvider) && ref.read(deviceDataProvider)
+              ? PermissionKind.screenTime
+              : PermissionKind.usage,
           next: Routes.onboardingApps,
         ),
       ),

@@ -7,9 +7,14 @@ import '../../core/format.dart';
 import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/rows.dart';
+import '../../core/ui/screen.dart';
+import '../../core/platform/blocker_channel.dart';
+import '../../core/platform/blocker_provider.dart';
 import '../../core/ui/u_icon.dart';
+import '../../data/device.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'onboarding_flow.dart';
 import 'onboarding_header.dart';
 
 /// Screen 01: pick loud apps, sorted by 7-day average usage.
@@ -18,8 +23,12 @@ class PickAppsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(isIosProvider) && ref.watch(deviceDataProvider)) {
+      return const _IosPickApps();
+    }
     final l10n = AppLocalizations.of(context);
-    final apps = ref.watch(installedAppsProvider);
+    final async = ref.watch(installedAppsProvider);
+    final apps = async.value ?? const [];
     final picked = ref.watch(pickedAppsProvider);
     final total = apps
         .where((a) => picked.contains(a.package))
@@ -55,6 +64,11 @@ class PickAppsScreen extends ConsumerWidget {
                       style: UText.body.copyWith(color: UColors.muted),
                     ),
                     const SizedBox(height: USpace.xl),
+                    if (async.isLoading && apps.isEmpty)
+                      Text(
+                        l10n.loadingApps,
+                        style: UText.small.copyWith(color: UColors.muted),
+                      ),
                     HairlineList(
                       children: [
                         for (final a in apps)
@@ -128,6 +142,90 @@ class PickAppsScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// iPhone: Apple's picker instead of a list. Unloud only learns how many
+/// apps and categories were picked, never which.
+class _IosPickApps extends ConsumerStatefulWidget {
+  const _IosPickApps();
+
+  @override
+  ConsumerState<_IosPickApps> createState() => _IosPickAppsState();
+}
+
+class _IosPickAppsState extends ConsumerState<_IosPickApps> {
+  PickedCount _count = const PickedCount(0, 0, 0);
+
+  BlockerChannel get _ch => ref.read(blockerChannelProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    _ch.pickedCount().then((c) {
+      if (mounted) setState(() => _count = c);
+    });
+  }
+
+  Future<void> _pick() async {
+    final c = await _ch.pickApps();
+    if (mounted) setState(() => _count = c);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: UScreen(
+        top: [
+          const OnboardingHeader(step: 2),
+          const SizedBox(height: USpace.xxl),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.pickTitle,
+              style: UText.headline.copyWith(color: UColors.ink),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.pickIosBody,
+            style: UText.body.copyWith(color: UColors.muted),
+          ),
+          const SizedBox(height: USpace.xl),
+          if (!_count.isEmpty)
+            Text(
+              l10n.pickIosSummary(_count.apps, _count.categories),
+              style: UText.mono14.copyWith(color: UColors.ink),
+            ),
+        ],
+        bottom: [
+          SecondaryButton(
+            label: _count.isEmpty ? l10n.pickIosChoose : l10n.pickIosChange,
+            onPressed: _pick,
+          ),
+          PrimaryButton(
+            label: l10n.continueLabel,
+            onPressed: _count.isEmpty
+                ? null
+                : () => finishOnboarding(context, ref),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const UIcon(UIcons.lock, size: 14, color: UColors.muted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  l10n.privacyLine,
+                  style: UText.small.copyWith(color: UColors.muted),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

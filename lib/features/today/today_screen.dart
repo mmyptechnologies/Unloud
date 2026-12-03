@@ -1,24 +1,64 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../core/format.dart';
+import '../../core/platform/blocker_channel.dart';
+import '../../core/platform/blocker_provider.dart';
 import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/data_widgets.dart';
 import '../../core/ui/u_icon.dart';
-import '../../data/fake_data.dart';
+import '../../data/device.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'noise_ring.dart';
 
 /// Screen 03: noise ring, today's stats, loud apps vs limits, Go quiet.
-class TodayScreen extends ConsumerWidget {
+class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  late final AppLifecycleListener _life;
+  Timer? _timer;
+  BlockerPermissions? _perms;
+
+  @override
+  void initState() {
+    super.initState();
+    // Refresh on resume and every 60 s while visible (docs/01, Today).
+    _life = AppLifecycleListener(onResume: _refresh);
+    _timer = Timer.periodic(const Duration(seconds: 60), (_) => _refresh());
+    _checkPermissions();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    await ref.read(todayProvider.notifier).refresh();
+    await _checkPermissions();
+  }
+
+  Future<void> _checkPermissions() async {
+    if (!ref.read(deviceDataProvider) || ref.read(isIosProvider)) return;
+    final p = await ref.read(blockerChannelProvider).permissions();
+    if (mounted) setState(() => _perms = p);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
     final stats = ref.watch(todayStatsProvider);
@@ -59,6 +99,16 @@ class TodayScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (_perms case final p? when !p.canBlock) ...[
+            const SizedBox(height: USpace.sm),
+            _BlockingOff(
+              text: l10n.blockingOff,
+              action: l10n.fixPermissions,
+              onFix: () => ref
+                  .read(blockerChannelProvider)
+                  .openSettings(p.usageAccess ? 'overlay' : 'usage'),
+            ),
+          ],
           const SizedBox(height: USpace.xs),
           Center(child: NoiseRing(noise: noise)),
           const SizedBox(height: USpace.sm),
@@ -93,7 +143,7 @@ class TodayScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: USpace.md),
                 child: UsageBar(
-                  label: FakeData.labelOf(p),
+                  label: ref.watch(appLabelProvider(p)),
                   usedText: formatMinutes(stats.perApp[p] ?? 0),
                   limitText: formatMinutes(limit),
                   fraction: (stats.perApp[p] ?? 0) / limit,
@@ -143,6 +193,43 @@ class _StreakPill extends StatelessWidget {
           ),
           const SizedBox(width: USpace.sm),
           Text(text, style: UText.small.copyWith(color: UColors.ink)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown when the engine can't block because a permission was turned off.
+class _BlockingOff extends StatelessWidget {
+  const _BlockingOff({
+    required this.text,
+    required this.action,
+    required this.onFix,
+  });
+
+  final String text;
+  final String action;
+  final VoidCallback onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        USpace.lg,
+        USpace.xs,
+        USpace.xs,
+        USpace.xs,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(URadius.card),
+        border: Border.all(color: UColors.loud),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(text, style: UText.small.copyWith(color: UColors.ink)),
+          ),
+          TextLink(label: action, onPressed: onFix),
         ],
       ),
     );

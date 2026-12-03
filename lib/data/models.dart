@@ -51,6 +51,41 @@ class QuietHoursRule {
   );
 }
 
+/// Quiet-hours rules created at onboarding (docs/01-product-spec.md).
+const defaultQuietHours = [
+  QuietHoursRule(
+    id: 'bed',
+    name: 'Bedtime',
+    start: 23 * 60,
+    end: 7 * 60,
+    days: {1, 2, 3, 4, 5, 6, 7},
+    enabled: true,
+  ),
+  QuietHoursRule(
+    id: 'mornings',
+    name: 'Mornings',
+    start: 7 * 60,
+    end: 9 * 60,
+    days: {1, 2, 3, 4, 5, 6},
+    enabled: true,
+  ),
+  QuietHoursRule(
+    id: 'work',
+    name: 'Work',
+    start: 10 * 60,
+    end: 13 * 60,
+    days: {1, 2, 3, 4, 5},
+    enabled: false,
+  ),
+];
+
+/// Default daily limit: 45 min Instagram, 30 YouTube, 15 anything else.
+int defaultLimitFor(String package) => switch (package) {
+  'com.instagram.android' => 45,
+  'com.google.android.youtube' => 30,
+  _ => 15,
+};
+
 class Rules {
   const Rules({
     required this.loudApps,

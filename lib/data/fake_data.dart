@@ -64,32 +64,7 @@ abstract final class FakeData {
       'com.google.android.youtube': 30,
       'com.twitter.android': 15,
     },
-    quietHours: [
-      QuietHoursRule(
-        id: 'bed',
-        name: 'Bedtime',
-        start: 23 * 60,
-        end: 7 * 60,
-        days: {1, 2, 3, 4, 5, 6, 7},
-        enabled: true,
-      ),
-      QuietHoursRule(
-        id: 'mornings',
-        name: 'Mornings',
-        start: 7 * 60,
-        end: 9 * 60,
-        days: {1, 2, 3, 4, 5, 6},
-        enabled: true,
-      ),
-      QuietHoursRule(
-        id: 'work',
-        name: 'Work',
-        start: 10 * 60,
-        end: 13 * 60,
-        days: {1, 2, 3, 4, 5},
-        enabled: false,
-      ),
-    ],
+    quietHours: defaultQuietHours,
     strict: true,
   );
 

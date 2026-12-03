@@ -9,7 +9,6 @@ import '../../core/ui/choice_widgets.dart';
 import '../../core/ui/rows.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
-import '../../data/fake_data.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -73,7 +72,7 @@ class RulesScreen extends ConsumerWidget {
             children: [
               for (final p in rules.loudApps)
                 ValueRow(
-                  title: FakeData.labelOf(p),
+                  title: ref.watch(appLabelProvider(p)),
                   value: l10n.minutesShort(rules.limits[p] ?? 15),
                   onTap: () => context.push('/rules/limit/$p'),
                 ),
@@ -283,7 +282,7 @@ class _EditLimitState extends ConsumerState<EditLimitScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final label = FakeData.labelOf(widget.packageName);
+    final label = ref.watch(appLabelProvider(widget.packageName));
     return Scaffold(
       body: UScreen(
         top: [

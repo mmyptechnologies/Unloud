@@ -13,7 +13,6 @@ import '../../core/ui/rings.dart';
 import '../../core/ui/rows.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
-import '../../data/fake_data.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -233,7 +232,7 @@ class _FocusRunningState extends ConsumerState<FocusRunningScreen> {
 
   void _finish({required bool completed}) {
     final s = ref.read(focusProvider);
-    ref.read(focusProvider.notifier).end();
+    ref.read(focusProvider.notifier).end(completed: completed);
     if (!mounted) return;
     if (completed && s != null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -314,7 +313,7 @@ class _FocusRunningState extends ConsumerState<FocusRunningScreen> {
                       Positioned(
                         left: i * 24.0,
                         child: AppCircle(
-                          label: FakeData.labelOf(shown[i]),
+                          label: ref.watch(appLabelProvider(shown[i])),
                           size: 32,
                           borderColor: UColors.darkBg,
                         ),
