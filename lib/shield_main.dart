@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,13 @@ class _ShieldAppState extends State<ShieldApp> {
     _shield = widget.shield;
     // The engine is cached and outlives the activity: refresh on each show.
     _life = AppLifecycleListener(onResume: _load);
+    // The native side also asks for a reload each time it shows the pause
+    // screen (as an activity or, on some phones, as an overlay window).
+    if (widget.channel != null) {
+      _shieldChannel.setMethodCallHandler((call) async {
+        if (call.method == 'refresh') await _load();
+      });
+    }
     _load();
   }
 
@@ -51,8 +59,11 @@ class _ShieldAppState extends State<ShieldApp> {
     if (mounted && s != null) setState(() => _shield = s);
   }
 
+  static const _shieldChannel = MethodChannel('app.unloud/shield');
+
   @override
   void dispose() {
+    _shieldChannel.setMethodCallHandler(null);
     _life.dispose();
     super.dispose();
   }

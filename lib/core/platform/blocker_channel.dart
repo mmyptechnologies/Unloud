@@ -134,6 +134,23 @@ class BlockerChannel {
 
   Future<void> goHome() => _call<void>('goHome');
 
+  /// What the engine saw last; for the Blocking check screen.
+  Future<BlockerDiagnostics?> diagnostics() async {
+    final m = await _call<Map<Object?, Object?>>('diagnostics');
+    if (m == null) return null;
+    DateTime? at(Object? ms) => (ms as num?) == null || ms == 0
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(ms!.toInt());
+    return BlockerDiagnostics(
+      serviceRunning: m['serviceRunning'] == true,
+      lastSeenPackage: m['lastSeenPackage'] as String?,
+      lastSeenAt: at(m['lastSeenMs']),
+      lastBlockAt: at(m['lastBlockMs']),
+      lastShownVia: m['lastShownVia'] as String?,
+      loudApps: (m['loudApps'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   /// Android: lower-case `Build.MANUFACTURER`, e.g. "xiaomi"; null elsewhere.
   Future<String?> manufacturer() async {
     final m = await _call<Map<Object?, Object?>>('deviceInfo');
@@ -265,4 +282,24 @@ class NativeFocus {
   final bool strict;
   final String label;
   final int minutes;
+}
+
+class BlockerDiagnostics {
+  const BlockerDiagnostics({
+    required this.serviceRunning,
+    required this.lastSeenPackage,
+    required this.lastSeenAt,
+    required this.lastBlockAt,
+    required this.lastShownVia,
+    required this.loudApps,
+  });
+
+  final bool serviceRunning;
+  final String? lastSeenPackage;
+  final DateTime? lastSeenAt;
+  final DateTime? lastBlockAt;
+
+  /// activity | overlay | failed | null (still deciding)
+  final String? lastShownVia;
+  final int loudApps;
 }

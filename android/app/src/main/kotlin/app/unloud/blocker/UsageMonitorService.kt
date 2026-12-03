@@ -33,6 +33,7 @@ class UsageMonitorService : Service() {
     private var lastShieldPkg: String? = null
     private var lastShieldAt = 0L
     private var lastFocusEndsAt = 0L
+    private val mainHandler = Handler(android.os.Looper.getMainLooper())
 
     private val screenReceiver =
         object : BroadcastReceiver() {
@@ -96,6 +97,7 @@ class UsageMonitorService : Service() {
 
     override fun onDestroy() {
         isRunning = false
+        ShieldOverlay.hide(this)
         stopLoop()
         unregisterReceiver(screenReceiver)
         thread.quitSafely()
@@ -119,6 +121,13 @@ class UsageMonitorService : Service() {
         checkFocusEnded()
         if (!Permissions.usageAccess(this)) return
         val pkg = usage.currentForeground() ?: return
+        ShieldState.lastSeenPkg = pkg
+        ShieldState.lastSeenAt = System.currentTimeMillis()
+        // The overlay sits over whatever is open: drop it once the user has
+        // gone somewhere else (home button, recents, another app).
+        if (ShieldOverlay.isShowing && pkg != ShieldState.pkg) {
+            ShieldOverlay.hide(this)
+        }
         if (pkg in usage.ignoredPackages) return
 
         val rules = store.rules()
@@ -146,11 +155,29 @@ class UsageMonitorService : Service() {
         lastShieldAt = nowMs
         store.incrementBlockedOpens()
         ShieldState.set(pkg, labelOf(pkg), d.reason, d.untilMs)
-        startActivity(
-            Intent(this, ShieldActivity::class.java).addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION,
-            ),
-        )
+        ShieldState.lastBlockAt = nowMs
+        ShieldState.lastShownVia = null
+        try {
+            startActivity(
+                Intent(this, ShieldActivity::class.java).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION,
+                ),
+            )
+        } catch (e: Exception) {
+            ShieldState.lastError = e.javaClass.simpleName + ": " + e.message
+        }
+        // If the phone silently refused to open the screen from the
+        // background, fall back to the overlay window.
+        mainHandler.postDelayed({
+            if (!ShieldState.isShowing && ShieldState.pkg == pkg) {
+                if (ShieldOverlay.show(this)) {
+                    ShieldState.isShowing = true
+                    ShieldState.lastShownVia = "overlay"
+                } else {
+                    ShieldState.lastShownVia = "failed"
+                }
+            }
+        }, OVERLAY_FALLBACK_MS)
     }
 
     private fun labelOf(pkg: String): String =
@@ -250,6 +277,7 @@ class UsageMonitorService : Service() {
         const val CHANNEL_MONITOR = "monitor"
         const val CHANNEL_ALERTS = "alerts"
         const val TICK_MS = 600L
+        const val OVERLAY_FALLBACK_MS = 900L
 
         @Volatile var isRunning = false
 

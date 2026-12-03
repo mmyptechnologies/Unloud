@@ -17,6 +17,7 @@ import '../features/onboarding/pick_apps_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/paywall/paywall_screen.dart';
 import '../features/rules/rules_screens.dart';
+import '../features/settings/blocking_check_screen.dart';
 import '../features/settings/settings_screens.dart';
 import '../features/shield/pause_screen.dart';
 import '../features/today/today_screen.dart';
@@ -84,6 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         Routes.keepRunningHelp,
         () => const KeepRunningScreen(inOnboarding: false),
       ),
+      simple(Routes.blockingCheck, () => const BlockingCheckScreen()),
       simple(Routes.focusSetup, () => const FocusSetupScreen()),
       simple(Routes.focusRunning, () => const FocusRunningScreen()),
       GoRoute(

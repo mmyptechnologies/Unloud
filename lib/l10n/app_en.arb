@@ -366,12 +366,50 @@
   "keepRunningAllow": "Allow background running",
   "keepRunningAllowed": "Background running is allowed",
   "keepRunningOpenAutostart": "Open autostart settings",
-  "keepRunningXiaomi": "Security app › Permissions › Autostart › turn on Unloud. Then Settings › Apps › Unloud › Battery saver › No restrictions.",
-  "keepRunningOppo": "Settings › Apps › Unloud › Battery usage › turn on Allow background activity and Allow auto launch.",
-  "keepRunningVivo": "i Manager › App manager › Autostart manager › turn on Unloud. Then Settings › Battery › Background power consumption › allow Unloud.",
+  "keepRunningXiaomi": "Settings › Apps › Unloud › Other permissions › turn on Display pop-up windows while running in the background. Then turn on Autostart, and set Battery saver to No restrictions.",
+  "keepRunningOppo": "Settings › Apps › Unloud › turn on Allow auto launch, Allow background activity and Floating windows.",
+  "keepRunningVivo": "Settings › Apps › Unloud › Permissions › turn on Display pop-up windows while running in the background. Then i Manager › Autostart manager › turn on Unloud.",
   "keepRunningSamsung": "Settings › Battery › Background usage limits › Never sleeping apps › add Unloud.",
   "keepRunningOnePlus": "Settings › Battery › Battery optimisation › Unloud › Don't optimise. Then Settings › Apps › Unloud › turn on Auto-launch.",
   "blockingOff": "Blocking is off: Unloud needs usage access and display over other apps.",
   "fixPermissions": "Fix",
-  "shareUrl": "unloud.app"
+  "shareUrl": "unloud.app",
+  "blockingCheck": "Blocking check",
+  "blockingCheckBody": "What Unloud sees right now. Open one of your loud apps, come back here and check again.",
+  "checkUsage": "Usage access",
+  "checkOverlay": "Display over other apps",
+  "checkBattery": "Background running",
+  "checkService": "Unloud running",
+  "checkLoudApps": "Loud apps",
+  "checkLastApp": "Last app seen",
+  "checkLastBlock": "Last pause screen",
+  "checkOn": "On",
+  "checkOff": "Off",
+  "checkNever": "Never",
+  "checkStart": "Start Unloud",
+  "checkRefresh": "Check again",
+  "checkShownActivity": "{time}, shown",
+  "@checkShownActivity": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkShownOverlay": "{time}, shown over the app",
+  "@checkShownOverlay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkShownFailed": "{time}, the phone stopped it",
+  "@checkShownFailed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

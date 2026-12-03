@@ -75,7 +75,7 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
                 val pkg = call.argument<String>("package") ?: ShieldState.pkg ?: error("package missing")
                 val reason = ShieldState.reason ?: BlockReason.LIMIT
                 val left = store.grantUnlock(pkg, call.argument<Int>("minutes") ?: 5, reason)
-                if (left != null) main.post { ShieldState.activity?.finish() }
+                if (left != null) main.post { ShieldActivity.dismiss(ctx) }
                 mapOf("ok" to (left != null), "unlocksLeft" to (left ?: store.unlocksLeft()))
             }
             "startFocus" -> {
@@ -109,6 +109,17 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
             "shieldContext" -> shieldContext()
             "deviceInfo" -> mapOf("manufacturer" to Build.MANUFACTURER.lowercase(), "sdk" to Build.VERSION.SDK_INT)
             "openAutostart" -> Autostart.open(ctx)
+            "diagnostics" ->
+                mapOf(
+                    "serviceRunning" to UsageMonitorService.isRunning,
+                    "lastSeenPackage" to ShieldState.lastSeenPkg,
+                    "lastSeenMs" to ShieldState.lastSeenAt,
+                    "lastBlockMs" to ShieldState.lastBlockAt,
+                    "lastShownVia" to ShieldState.lastShownVia,
+                    "lastError" to ShieldState.lastError,
+                    "loudApps" to store.rules().loudApps.size,
+                    "pro" to store.rules().pro,
+                )
             else -> throw NotImplementedError()
         }
 

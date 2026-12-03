@@ -17,6 +17,7 @@ abstract final class Routes {
   static const focusRunning = '/focus/running';
   static const settings = '/settings';
   static const keepRunningHelp = '/settings/keep-running';
+  static const blockingCheck = '/settings/blocking-check';
 
   /// Debug-only design gallery and pause-screen previews.
   static const gallery = '/debug/gallery';

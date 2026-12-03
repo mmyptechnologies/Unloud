@@ -75,6 +75,10 @@ class SettingsScreen extends StatelessWidget {
                   title: l10n.keepRunningRow,
                   onTap: () => context.push(Routes.keepRunningHelp),
                 ),
+                ValueRow(
+                  title: l10n.blockingCheck,
+                  onTap: () => context.push(Routes.blockingCheck),
+                ),
                 ValueRow(title: l10n.privacyPolicy, onTap: later),
                 ValueRow(title: l10n.termsOfService, onTap: later),
                 ValueRow(title: l10n.contactSupport, onTap: later),

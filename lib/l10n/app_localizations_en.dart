@@ -594,15 +594,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepRunningXiaomi =>
-      'Security app › Permissions › Autostart › turn on Unloud. Then Settings › Apps › Unloud › Battery saver › No restrictions.';
+      'Settings › Apps › Unloud › Other permissions › turn on Display pop-up windows while running in the background. Then turn on Autostart, and set Battery saver to No restrictions.';
 
   @override
   String get keepRunningOppo =>
-      'Settings › Apps › Unloud › Battery usage › turn on Allow background activity and Allow auto launch.';
+      'Settings › Apps › Unloud › turn on Allow auto launch, Allow background activity and Floating windows.';
 
   @override
   String get keepRunningVivo =>
-      'i Manager › App manager › Autostart manager › turn on Unloud. Then Settings › Battery › Background power consumption › allow Unloud.';
+      'Settings › Apps › Unloud › Permissions › turn on Display pop-up windows while running in the background. Then i Manager › Autostart manager › turn on Unloud.';
 
   @override
   String get keepRunningSamsung =>
@@ -621,4 +621,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareUrl => 'unloud.app';
+
+  @override
+  String get blockingCheck => 'Blocking check';
+
+  @override
+  String get blockingCheckBody =>
+      'What Unloud sees right now. Open one of your loud apps, come back here and check again.';
+
+  @override
+  String get checkUsage => 'Usage access';
+
+  @override
+  String get checkOverlay => 'Display over other apps';
+
+  @override
+  String get checkBattery => 'Background running';
+
+  @override
+  String get checkService => 'Unloud running';
+
+  @override
+  String get checkLoudApps => 'Loud apps';
+
+  @override
+  String get checkLastApp => 'Last app seen';
+
+  @override
+  String get checkLastBlock => 'Last pause screen';
+
+  @override
+  String get checkOn => 'On';
+
+  @override
+  String get checkOff => 'Off';
+
+  @override
+  String get checkNever => 'Never';
+
+  @override
+  String get checkStart => 'Start Unloud';
+
+  @override
+  String get checkRefresh => 'Check again';
+
+  @override
+  String checkShownActivity(String time) {
+    return '$time, shown';
+  }
+
+  @override
+  String checkShownOverlay(String time) {
+    return '$time, shown over the app';
+  }
+
+  @override
+  String checkShownFailed(String time) {
+    return '$time, the phone stopped it';
+  }
 }

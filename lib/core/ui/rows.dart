@@ -371,7 +371,14 @@ class ValueRow extends StatelessWidget {
               ),
               if (value != null) ...[
                 const SizedBox(width: 10),
-                Text(value!, style: UText.mono13.copyWith(color: p.fg)),
+                // Long values (Blocking check) wrap instead of overflowing.
+                Flexible(
+                  child: Text(
+                    value!,
+                    textAlign: TextAlign.end,
+                    style: UText.mono13.copyWith(color: p.fg),
+                  ),
+                ),
               ],
               if (showChevron) ...[
                 const SizedBox(width: 10),

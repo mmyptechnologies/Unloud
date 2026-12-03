@@ -19,6 +19,8 @@ class ShieldActivity : FlutterActivity() {
     override fun shouldDestroyEngineWithHost(): Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The overlay fallback may hold the engine; the activity takes over.
+        ShieldOverlay.hide(this)
         super.onCreate(savedInstanceState)
         // Back = Close: send the user home, never back into the blocked app.
         // Above Flutter's own callback so the root route can't pop the shield.
@@ -41,6 +43,8 @@ class ShieldActivity : FlutterActivity() {
         super.onResume()
         ShieldState.isShowing = true
         ShieldState.activity = this
+        ShieldState.lastShownVia = "activity"
+        flutterEngine?.let { ShieldBridge.refresh(it) }
     }
 
     override fun onPause() {
@@ -59,6 +63,13 @@ class ShieldActivity : FlutterActivity() {
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             ShieldState.activity?.finish()
+            ShieldOverlay.hide(ctx)
+        }
+
+        /** Closes the pause screen (activity or overlay) after an unlock. */
+        fun dismiss(ctx: Context) {
+            ShieldState.activity?.finish()
+            ShieldOverlay.hide(ctx)
         }
     }
 }
@@ -76,6 +87,17 @@ object ShieldState {
     @Volatile var reason: BlockReason? = null
 
     @Volatile var untilMs: Long = 0
+
+    // Diagnostics for the "Blocking check" screen.
+    @Volatile var lastSeenPkg: String? = null
+
+    @Volatile var lastSeenAt: Long = 0
+
+    @Volatile var lastBlockAt: Long = 0
+
+    @Volatile var lastShownVia: String? = null
+
+    @Volatile var lastError: String? = null
 
     fun set(
         p: String,

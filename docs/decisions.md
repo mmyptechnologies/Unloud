@@ -58,3 +58,8 @@ Deviations from the kit docs, and choices the docs left open.
 ## M5 (shareable receipt)
 - The share image is `ReceiptShareCard` (360 × 450 logical) rendered off screen at 3× to a 1080 × 1350 PNG, then shared with share_plus. It uses the PNG lockup (`assets/logo/png/unloud-lockup-1200.png`) because rendering the SVG would need a new dependency.
 - `Analytics.log` is a stub until Firebase (M6); `receipt_shared` carries no parameters, so no app names leave the phone.
+
+## Blocking fix: overlay fallback + Blocking check
+- Some phones (Xiaomi/HyperOS, Oppo/Realme, Vivo) have their own "pop-up windows while in background" switch that silently stops `ShieldActivity` from opening, even with the overlay permission. If the activity hasn't shown 0.9 s after a block, `ShieldOverlay` puts the same Flutter pause screen (cached shield engine) in a `TYPE_APPLICATION_OVERLAY` window. It is removed on Close, unlock, or when another app comes to the front. Back = go home.
+- The native side tells the shield engine to reload (`app.unloud/shield` → `refresh`) every time it shows, so the right app and reason appear in both modes.
+- Settings › Blocking check (all builds) shows permissions, whether the engine runs, the last app it saw and how the last pause screen was shown.

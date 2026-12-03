@@ -1057,19 +1057,19 @@ abstract class AppLocalizations {
   /// No description provided for @keepRunningXiaomi.
   ///
   /// In en, this message translates to:
-  /// **'Security app › Permissions › Autostart › turn on Unloud. Then Settings › Apps › Unloud › Battery saver › No restrictions.'**
+  /// **'Settings › Apps › Unloud › Other permissions › turn on Display pop-up windows while running in the background. Then turn on Autostart, and set Battery saver to No restrictions.'**
   String get keepRunningXiaomi;
 
   /// No description provided for @keepRunningOppo.
   ///
   /// In en, this message translates to:
-  /// **'Settings › Apps › Unloud › Battery usage › turn on Allow background activity and Allow auto launch.'**
+  /// **'Settings › Apps › Unloud › turn on Allow auto launch, Allow background activity and Floating windows.'**
   String get keepRunningOppo;
 
   /// No description provided for @keepRunningVivo.
   ///
   /// In en, this message translates to:
-  /// **'i Manager › App manager › Autostart manager › turn on Unloud. Then Settings › Battery › Background power consumption › allow Unloud.'**
+  /// **'Settings › Apps › Unloud › Permissions › turn on Display pop-up windows while running in the background. Then i Manager › Autostart manager › turn on Unloud.'**
   String get keepRunningVivo;
 
   /// No description provided for @keepRunningSamsung.
@@ -1101,6 +1101,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'unloud.app'**
   String get shareUrl;
+
+  /// No description provided for @blockingCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking check'**
+  String get blockingCheck;
+
+  /// No description provided for @blockingCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What Unloud sees right now. Open one of your loud apps, come back here and check again.'**
+  String get blockingCheckBody;
+
+  /// No description provided for @checkUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access'**
+  String get checkUsage;
+
+  /// No description provided for @checkOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display over other apps'**
+  String get checkOverlay;
+
+  /// No description provided for @checkBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Background running'**
+  String get checkBattery;
+
+  /// No description provided for @checkService.
+  ///
+  /// In en, this message translates to:
+  /// **'Unloud running'**
+  String get checkService;
+
+  /// No description provided for @checkLoudApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Loud apps'**
+  String get checkLoudApps;
+
+  /// No description provided for @checkLastApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Last app seen'**
+  String get checkLastApp;
+
+  /// No description provided for @checkLastBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Last pause screen'**
+  String get checkLastBlock;
+
+  /// No description provided for @checkOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get checkOn;
+
+  /// No description provided for @checkOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get checkOff;
+
+  /// No description provided for @checkNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get checkNever;
+
+  /// No description provided for @checkStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Unloud'**
+  String get checkStart;
+
+  /// No description provided for @checkRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkRefresh;
+
+  /// No description provided for @checkShownActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, shown'**
+  String checkShownActivity(String time);
+
+  /// No description provided for @checkShownOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, shown over the app'**
+  String checkShownOverlay(String time);
+
+  /// No description provided for @checkShownFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, the phone stopped it'**
+  String checkShownFailed(String time);
 }
 
 class _AppLocalizationsDelegate

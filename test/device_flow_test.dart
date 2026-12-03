@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unloud/app/app.dart';
+import 'package:unloud/app/router.dart';
 import 'package:unloud/data/device.dart';
 import 'package:unloud/data/models.dart';
 import 'package:unloud/data/providers.dart';
@@ -64,6 +65,14 @@ void main() {
         'deviceInfo' => {'manufacturer': 'xiaomi', 'sdk': 35},
         'pickedCount' || 'pickApps' => {'apps': 2, 'categories': 1},
         'requestAuthorization' => true,
+        'diagnostics' => {
+          'serviceRunning': true,
+          'lastSeenPackage': 'com.instagram.android',
+          'lastSeenMs': DateTime(2026, 12, 3, 23, 40).millisecondsSinceEpoch,
+          'lastBlockMs': DateTime(2026, 12, 3, 23, 41).millisecondsSinceEpoch,
+          'lastShownVia': 'overlay',
+          'loudApps': 1,
+        },
         _ => null,
       };
     });
@@ -229,6 +238,26 @@ void main() {
     expect(calls.any((c) => c.method == 'pickApps'), true);
     await tapText(tester, 'Continue');
     expect(find.text('Turn your phone down.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Blocking check shows what the engine saw', (tester) async {
+    perms['overlay'] = false;
+    final c = await boot(
+      tester,
+      saved: {
+        PrefKeys.onboardingDone: true,
+        PrefKeys.appLabels: jsonEncode({'com.instagram.android': 'Insta'}),
+      },
+    );
+    c.read(routerProvider).push('/settings/blocking-check');
+    await tester.pumpAndSettle();
+    expect(find.text('Blocking check'), findsOneWidget);
+    expect(find.text('Insta'), findsOneWidget);
+    expect(find.text('11:41 PM, shown over the app'), findsOneWidget);
+    expect(find.text('Off'), findsWidgets); // overlay + battery
+    await tapText(tester, 'Display over other apps');
+    expect(calls.last.arguments, {'which': 'overlay'});
     await tester.pumpWidget(const SizedBox());
   });
 
