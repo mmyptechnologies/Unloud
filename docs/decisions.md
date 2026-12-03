@@ -42,7 +42,7 @@ Deviations from the kit docs, and choices the docs left open.
 - Rules JSON: quiet-hours `apps` is always `"all"` until per-window app lists get a UI.
 
 ## iOS (side by side with Android)
-- iOS project added (`app.unloud`, iOS 16+, Podfile pinned to 16.0). Blocking uses Apple Screen Time: FamilyControls authorization, Apple's FamilyActivityPicker (Unloud gets opaque tokens, never app names) and ManagedSettingsStore shields. Code: `ios/Runner/BlockerPlugin.swift`, same channel name as Android.
+- iOS project added (`app.unloud`, iOS 16+, deployment target 16.0; plugins come in through Swift Package Manager, so there is no Podfile). Blocking uses Apple Screen Time: FamilyControls authorization, Apple's FamilyActivityPicker (Unloud gets opaque tokens, never app names) and ManagedSettingsStore shields. Code: `ios/Runner/BlockerPlugin.swift`, same channel name as Android.
 - Today on iOS: Screen Time access, pick apps, focus sessions shield the picked apps. Next: a DeviceActivityMonitor extension for quiet hours and daily limits, and a ShieldConfiguration extension for the Unloud pause look.
 - Shipping needs the Family Controls (Distribution) entitlement, which the account holder requests from Apple for the app id. Debug builds work on a device with a development profile.
 - CI compiles iOS with `flutter build ios --debug --no-codesign` on macOS.
