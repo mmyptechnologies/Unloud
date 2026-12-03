@@ -25,7 +25,7 @@ class ShieldActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_OVERLAY,
-                backCallback,
+                backCallback!!,
             )
         }
     }
