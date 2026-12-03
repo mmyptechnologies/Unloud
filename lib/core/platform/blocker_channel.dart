@@ -148,6 +148,7 @@ class BlockerChannel {
       lastBlockAt: at(m['lastBlockMs']),
       lastShownVia: m['lastShownVia'] as String?,
       loudApps: (m['loudApps'] as num?)?.toInt() ?? 0,
+      lastError: m['lastError'] as String?,
     );
   }
 
@@ -292,9 +293,11 @@ class BlockerDiagnostics {
     required this.lastBlockAt,
     required this.lastShownVia,
     required this.loudApps,
+    this.lastError,
   });
 
   final bool serviceRunning;
+  final String? lastError;
   final String? lastSeenPackage;
   final DateTime? lastSeenAt;
   final DateTime? lastBlockAt;

@@ -27,6 +27,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -54,4 +55,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Real org.json for JVM tests (android.jar only has stubs).
     testImplementation("org.json:json:20250517")
+    // On-emulator end-to-end blocking test (CI only, not shipped).
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

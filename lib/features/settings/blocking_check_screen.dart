@@ -140,6 +140,13 @@ class _BlockingCheckState extends ConsumerState<BlockingCheckScreen> {
               ),
             ],
           ),
+          if (d?.lastError case final e?) ...[
+            const SizedBox(height: USpace.md),
+            SelectableText(
+              e,
+              style: UText.mono12.copyWith(color: UColors.loud),
+            ),
+          ],
         ],
         bottom: [
           if (d != null && !d.serviceRunning)

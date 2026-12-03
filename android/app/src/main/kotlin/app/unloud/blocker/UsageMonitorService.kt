@@ -282,7 +282,12 @@ class UsageMonitorService : Service() {
         @Volatile var isRunning = false
 
         fun start(ctx: Context) {
-            ContextCompat.startForegroundService(ctx, Intent(ctx, UsageMonitorService::class.java))
+            try {
+                ContextCompat.startForegroundService(ctx, Intent(ctx, UsageMonitorService::class.java))
+            } catch (e: Exception) {
+                // e.g. ForegroundServiceStartNotAllowedException: shown on Blocking check.
+                ShieldState.lastError = e.javaClass.simpleName + ": " + e.message
+            }
         }
 
         fun stop(ctx: Context) {
