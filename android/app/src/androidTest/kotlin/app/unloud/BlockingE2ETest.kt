@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.unloud.blocker.RuleStore
+import app.unloud.blocker.ShieldOverlay
 import app.unloud.blocker.ShieldState
 import app.unloud.blocker.UsageMonitorService
 import org.junit.Assert.assertNotNull
@@ -67,5 +68,39 @@ class BlockingE2ETest {
         )
         assertNotNull(ShieldState.lastShownVia)
         println("UNLOUD_E2E shown via ${ShieldState.lastShownVia} for $target")
+    }
+
+    @Test
+    fun endingGoQuietClosesThePauseScreen() {
+        shell("appops set ${ctx.packageName} GET_USAGE_STATS allow")
+        shell("appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
+        shell("pm grant ${ctx.packageName} android.permission.POST_NOTIFICATIONS")
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val target =
+            ctx.packageManager.queryIntentActivities(launcher, 0)
+                .map { it.activityInfo.packageName }
+                .first { it != ctx.packageName && !it.contains("settings") }
+
+        // Loud app, no quiet hours: only Go quiet blocks it.
+        val store = RuleStore(ctx)
+        store.saveRulesJson(
+            """{"loudApps":["$target"],"limits":{},"quietHours":[],"strict":false,"maxUnlocksPerDay":3,"pro":true}""",
+        )
+        store.startFocus(25, false, "Test")
+        inst.runOnMainSync { UsageMonitorService.start(ctx) }
+        assertTrue(waitFor(5_000) { UsageMonitorService.isRunning })
+
+        ctx.startActivity(ctx.packageManager.getLaunchIntentForPackage(target)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue("pause screen not shown", waitFor(10_000) { ShieldState.isShowing && ShieldState.pkg == target })
+
+        // Go quiet ends (as when the timer runs out); the screen must go away.
+        store.clearFocus()
+        val closed = waitFor(10_000) { !ShieldState.isShowing && ShieldState.activity == null && !ShieldOverlay.isShowing }
+        assertTrue("pause screen still up after Go quiet ended (via ${ShieldState.lastShownVia})", closed)
+
+        // And opening the app again must not bring it back.
+        ctx.startActivity(ctx.packageManager.getLaunchIntentForPackage(target)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        SystemClock.sleep(4_000)
+        assertTrue("pause screen came back after Go quiet ended", !ShieldState.isShowing && !ShieldOverlay.isShowing)
     }
 }

@@ -128,6 +128,11 @@ class UsageMonitorService : Service() {
         if (ShieldOverlay.isShowing && pkg != ShieldState.pkg) {
             ShieldOverlay.hide(this)
         }
+        // Go quiet ended, quiet hours finished, or an unlock started while the
+        // pause screen was up: close it so the app is usable again.
+        if ((ShieldOverlay.isShowing || ShieldState.activity != null) && !ShieldCheck.stillBlocked(this)) {
+            mainHandler.post { ShieldActivity.dismiss(this) }
+        }
         if (pkg in usage.ignoredPackages) return
 
         val rules = store.rules()
@@ -169,7 +174,7 @@ class UsageMonitorService : Service() {
         // If the phone silently refused to open the screen from the
         // background, fall back to the overlay window.
         mainHandler.postDelayed({
-            if (!ShieldState.isShowing && ShieldState.pkg == pkg) {
+            if (!ShieldState.isShowing && ShieldState.activity == null && ShieldState.pkg == pkg) {
                 if (ShieldOverlay.show(this)) {
                     ShieldState.isShowing = true
                     ShieldState.lastShownVia = "overlay"
@@ -206,6 +211,7 @@ class UsageMonitorService : Service() {
         if (lastFocusEndsAt == f.endsAtMs) return
         lastFocusEndsAt = f.endsAtMs
         store.clearFocus()
+        mainHandler.post { ShieldActivity.dismiss(this) }
         updateFocusNotification()
         notify(FOCUS_DONE_ID, getString(R.string.focus_done, f.minutes))
         BlockerEvents.emit("focusEnded", mapOf("completed" to true, "minutes" to f.minutes))

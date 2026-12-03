@@ -56,7 +56,15 @@ class _ShieldAppState extends State<ShieldApp> {
     final ch = widget.channel;
     if (widget.shield != null || ch == null) return;
     final s = await ch.shieldContext();
-    if (mounted && s != null) setState(() => _shield = s);
+    if (!mounted) return;
+    if (s == null) {
+      // Nothing is blocked any more (Go quiet ended, quiet hours over): close
+      // instead of leaving an empty dark screen over the app.
+      if (_shield != null) setState(() => _shield = null);
+      await ch.dismissShield();
+      return;
+    }
+    setState(() => _shield = s);
   }
 
   static const _shieldChannel = MethodChannel('app.unloud/shield');

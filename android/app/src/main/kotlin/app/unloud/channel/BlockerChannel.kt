@@ -13,6 +13,7 @@ import app.unloud.blocker.Permissions
 import app.unloud.blocker.RuleEngine
 import app.unloud.blocker.RuleStore
 import app.unloud.blocker.ShieldActivity
+import app.unloud.blocker.ShieldCheck
 import app.unloud.blocker.ShieldState
 import app.unloud.blocker.UsageMath
 import app.unloud.blocker.UsageMonitorService
@@ -94,7 +95,12 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
             }
             "endFocus" -> {
                 val ok = store.endFocus(call.argument<Boolean>("force") ?: false)
-                if (ok) main.post { UsageMonitorService.refresh(ctx) }
+                if (ok) {
+                    main.post {
+                        ShieldActivity.dismiss(ctx)
+                        UsageMonitorService.refresh(ctx)
+                    }
+                }
                 mapOf("ok" to ok)
             }
             "focusState" -> {
@@ -112,6 +118,10 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
                 null
             }
             "shieldContext" -> shieldContext()
+            "dismissShield" -> {
+                main.post { ShieldActivity.dismiss(ctx) }
+                null
+            }
             "deviceInfo" -> mapOf("manufacturer" to Build.MANUFACTURER.lowercase(), "sdk" to Build.VERSION.SDK_INT)
             "openAutostart" -> Autostart.open(ctx)
             "diagnostics" ->
@@ -146,7 +156,8 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
 
     private fun shieldContext(): Map<String, Any?> {
         val pkg = ShieldState.pkg
-        val reason = ShieldState.reason
+        // No reason once the block has ended: the pause screen then closes.
+        val reason = ShieldState.reason?.takeIf { ShieldCheck.stillBlocked(ctx) }
         val rules = store.rules()
         val focus = store.focus()
         val used = pkg?.let { usage.todayMinutes(it) } ?: 0

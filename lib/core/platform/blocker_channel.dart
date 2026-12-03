@@ -134,6 +134,10 @@ class BlockerChannel {
 
   Future<void> goHome() => _call<void>('goHome');
 
+  /// Closes the pause screen without leaving the app behind it (the block
+  /// has ended).
+  Future<void> dismissShield() => _call<void>('dismissShield');
+
   /// What the engine saw last; for the Blocking check screen.
   Future<BlockerDiagnostics?> diagnostics() async {
     final m = await _call<Map<Object?, Object?>>('diagnostics');

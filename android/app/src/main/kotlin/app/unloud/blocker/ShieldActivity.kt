@@ -41,6 +41,13 @@ class ShieldActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Brought back after the block ended (or after the phone restarted
+        // Unloud and the state was lost): nothing to pause, so close.
+        if (!ShieldCheck.stillBlocked(this)) {
+            finish()
+            return
+        }
+        ShieldOverlay.hide(this)
         ShieldState.isShowing = true
         ShieldState.activity = this
         ShieldState.lastShownVia = "activity"
@@ -69,6 +76,8 @@ class ShieldActivity : FlutterActivity() {
         /** Closes the pause screen (activity or overlay) after an unlock. */
         fun dismiss(ctx: Context) {
             ShieldState.activity?.finish()
+            ShieldState.activity = null
+            ShieldState.isShowing = false
             ShieldOverlay.hide(ctx)
         }
     }

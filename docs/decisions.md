@@ -68,3 +68,8 @@ Deviations from the kit docs, and choices the docs left open.
 - Saving rules now starts the engine natively (any new loud app or quiet-hours edit reaches a running engine).
 - MainActivity starts the engine on resume and on pause (the last moment Android allows a foreground-service start).
 - Today restarts a stopped engine and, if it stays off, shows "Blocking stopped" linking to Blocking check.
+
+### Blocking fix 3: pause screen closes when the block ends
+- Black screen after Go quiet: the pause screen (activity or overlay) stayed up with nothing to show.
+- The engine now re-checks the app behind the pause screen every tick and closes it once nothing blocks it (Go quiet ended, quiet hours over, unlock). Ending Go quiet closes it at once.
+- The pause screen closes itself if it is reopened with no block; the overlay fallback is only used when the activity never started.
