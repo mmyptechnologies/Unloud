@@ -3,7 +3,9 @@ package app.unloud.blocker
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.OnBackPressedCallback
+import android.os.Build
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import app.unloud.UnloudApp
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -19,13 +21,21 @@ class ShieldActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Back = Close: send the user home, never back into the blocked app.
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() = goHome(this@ShieldActivity)
-            },
-        )
+        // Above Flutter's own callback so the root route can't pop the shield.
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                backCallback,
+            )
+        }
     }
+
+    private val backCallback: OnBackInvokedCallback? =
+        if (Build.VERSION.SDK_INT >= 33) OnBackInvokedCallback { goHome(this) } else null
+
+    @Deprecated("Pre-Android 13 back handling")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() = goHome(this)
 
     override fun onResume() {
         super.onResume()

@@ -140,7 +140,7 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
             "untilMs" to ShieldState.untilMs,
             "unlocksLeft" to store.unlocksLeft(),
             "maxUnlocks" to rules.maxUnlocksPerDay,
-            "strict" to !canUnlock && store.unlocksLeft() > 0,
+            "strict" to (!canUnlock && store.unlocksLeft() > 0),
         )
     }
 
