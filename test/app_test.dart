@@ -1,36 +1,59 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unloud/app/app.dart';
 import 'package:unloud/shield_main.dart';
 
 void main() {
-  testWidgets('launches on Welcome and walks onboarding to Today', (
-    tester,
-  ) async {
+  testWidgets('walks onboarding from Welcome to Today', (tester) async {
+    tester.view.physicalSize = const Size(390, 844) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(const ProviderScope(child: UnloudApp()));
     await tester.pumpAndSettle();
     expect(find.text('Less phone, more life.'), findsOneWidget);
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    // usage → apps → overlay → notifications → keep running → paywall → today
-    for (var i = 0; i < 6; i++) {
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('Today'), findsWidgets);
-    expect(find.text('Go quiet'), findsOneWidget);
-  });
+    expect(find.text('Unloud needs Usage Access'), findsOneWidget);
 
-  testWidgets('starts on Welcome until onboarding is done', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: UnloudApp()));
+    await tester.tap(find.text('Continue to settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('What makes your day loud?'), findsOneWidget);
+    expect(find.text('3 apps selected'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not now')); // overlay
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not now')); // notifications
+    await tester.pumpAndSettle();
+    expect(find.text('Keep Unloud running'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn your phone down.'), findsOneWidget);
+
+    await tester.tap(find.text('Start 3-day free trial'));
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Go quiet'), findsOneWidget);
+    expect(find.text('LOUD TIME'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('shield entrypoint renders the pause screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const ShieldApp());
-    await tester.pumpAndSettle();
-    expect(find.text('Paused'), findsOneWidget);
+    await tester.pump();
+    expect(find.text('Instagram is quiet for today.'), findsOneWidget);
+    expect(find.text('Close Instagram'), findsOneWidget);
+    expect(find.text('2 of 3 unlocks left today'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }

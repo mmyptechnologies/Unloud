@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../core/theme/unloud_theme.dart';
+import '../../core/ui/buttons.dart';
 import '../../l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -39,10 +41,17 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(height: USpace.md),
               Text(l10n.tagline, style: theme.textTheme.bodyMedium),
               const Spacer(),
-              FilledButton(
-                onPressed: () => context.go(Routes.onboardingUsage),
-                child: Text(l10n.getStarted),
+              PrimaryButton(
+                label: l10n.getStarted,
+                onPressed: () => context.push(Routes.onboardingUsage),
               ),
+              if (kDebugMode)
+                Center(
+                  child: TextLink(
+                    label: l10n.designGallery,
+                    onPressed: () => context.push(Routes.gallery),
+                  ),
+                ),
             ],
           ),
         ),

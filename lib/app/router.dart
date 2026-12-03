@@ -1,15 +1,25 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/ui/bottom_nav_shell.dart';
+import '../core/ui/bottom_nav.dart';
+import '../data/device.dart';
+import '../data/fake_data.dart';
+import '../data/models.dart';
 import '../features/focus/focus_screens.dart';
+import '../features/debug/blocker_debug_screen.dart';
+import '../features/gallery/gallery_screen.dart';
 import '../features/insights/insights_screen.dart';
-import '../features/onboarding/onboarding_placeholders.dart';
+import '../features/onboarding/keep_running_screen.dart';
+import '../features/onboarding/permission_screen.dart';
+import '../features/onboarding/pick_apps_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/paywall/paywall_screen.dart';
 import '../features/rules/rules_screens.dart';
+import '../features/settings/blocking_check_screen.dart';
 import '../features/settings/settings_screens.dart';
+import '../features/shield/pause_screen.dart';
 import '../features/today/today_screen.dart';
 import 'onboarding_state.dart';
 import 'routes.dart';
@@ -19,41 +29,65 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(onboardingDoneProvider, (_, next) => onboardingDone.value = next);
   ref.onDispose(onboardingDone.dispose);
 
+  GoRoute simple(String path, Widget Function() build) =>
+      GoRoute(path: path, builder: (_, _) => build());
+
   return GoRouter(
-    initialLocation: Routes.welcome,
+    initialLocation: onboardingDone.value ? Routes.today : Routes.welcome,
     refreshListenable: onboardingDone,
     // Gates from docs/03-architecture.md. The usage-access and Pro gates
     // arrive with permissions (M3) and entitlements (M7).
     redirect: (context, state) {
       final loc = state.matchedLocation;
-      final inOnboarding =
-          loc == Routes.welcome || loc.startsWith('/onboarding');
-      if (!onboardingDone.value && !inOnboarding) return Routes.welcome;
-      if (onboardingDone.value && loc == Routes.welcome) return Routes.today;
+      final open =
+          loc == Routes.welcome ||
+          loc.startsWith('/onboarding') ||
+          loc.startsWith('/debug');
+      if (!onboardingDone.value && !open) return Routes.welcome;
       return null;
     },
     routes: [
-      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
-      for (final step in onboardingSteps.entries)
-        GoRoute(path: step.key, builder: (_, _) => step.value),
+      simple(Routes.welcome, () => const WelcomeScreen()),
+      simple(
+        Routes.onboardingUsage,
+        () => PermissionScreen(
+          // iPhone: one Screen Time request replaces Android's permissions.
+          kind: ref.read(isIosProvider) && ref.read(deviceDataProvider)
+              ? PermissionKind.screenTime
+              : PermissionKind.usage,
+          next: Routes.onboardingApps,
+        ),
+      ),
+      simple(Routes.onboardingApps, () => const PickAppsScreen()),
+      simple(
+        Routes.onboardingOverlay,
+        () => const PermissionScreen(
+          kind: PermissionKind.overlay,
+          next: Routes.onboardingNotifications,
+        ),
+      ),
+      simple(
+        Routes.onboardingNotifications,
+        () => const PermissionScreen(
+          kind: PermissionKind.notifications,
+          next: Routes.onboardingKeepRunning,
+        ),
+      ),
+      simple(Routes.onboardingKeepRunning, () => const KeepRunningScreen()),
       GoRoute(
         path: Routes.paywall,
         builder: (_, state) =>
             PaywallScreen(source: state.uri.queryParameters['source']),
       ),
-      GoRoute(
-        path: Routes.billingInfo,
-        builder: (_, _) => const BillingInfoScreen(),
+      simple(Routes.billingInfo, () => const BillingInfoScreen()),
+      simple(Routes.settings, () => const SettingsScreen()),
+      simple(
+        Routes.keepRunningHelp,
+        () => const KeepRunningScreen(inOnboarding: false),
       ),
-      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
-      GoRoute(
-        path: Routes.focusSetup,
-        builder: (_, _) => const FocusSetupScreen(),
-      ),
-      GoRoute(
-        path: Routes.focusRunning,
-        builder: (_, _) => const FocusRunningScreen(),
-      ),
+      simple(Routes.blockingCheck, () => const BlockingCheckScreen()),
+      simple(Routes.focusSetup, () => const FocusSetupScreen()),
+      simple(Routes.focusRunning, () => const FocusRunningScreen()),
       GoRoute(
         path: Routes.editQuietHours,
         builder: (_, state) =>
@@ -64,32 +98,34 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             EditLimitScreen(packageName: state.pathParameters['package']!),
       ),
+      if (kDebugMode) ...[
+        simple(Routes.gallery, () => const GalleryScreen()),
+        simple(Routes.blockerDebug, () => const BlockerDebugScreen()),
+        GoRoute(
+          path: Routes.pausePreview,
+          builder: (context, state) {
+            final reason = BlockReason.values.byName(
+              state.pathParameters['reason']!,
+            );
+            return PauseScreen(
+              shield: FakeData.shield(reason, DateTime.now()),
+              onClose: () => context.pop(),
+              onUnlock: (_) => context.pop(),
+            );
+          },
+        ),
+      ],
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => BottomNavShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.today,
-                builder: (_, _) => const TodayScreen(),
-              ),
-            ],
+            routes: [simple(Routes.today, () => const TodayScreen())],
           ),
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.rules,
-                builder: (_, _) => const RulesScreen(),
-              ),
-            ],
+            routes: [simple(Routes.rules, () => const RulesScreen())],
           ),
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.insights,
-                builder: (_, _) => const InsightsScreen(),
-              ),
-            ],
+            routes: [simple(Routes.insights, () => const InsightsScreen())],
           ),
         ],
       ),

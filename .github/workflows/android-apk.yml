@@ -1,0 +1,49 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+      - name: Blocking engine unit tests (Kotlin)
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unloud-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+      # A stable download link for testers: Releases -> "latest-debug" -> unloud-debug.apk
+      - name: Publish to the latest-debug release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-debug.apk unloud-debug.apk
+          gh release delete latest-debug --yes --cleanup-tag || true
+          gh release create latest-debug unloud-debug.apk --prerelease \
+            --target "$GITHUB_SHA" --title "Latest debug build" \
+            --notes "Debug APK from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Not for the Play Store."
