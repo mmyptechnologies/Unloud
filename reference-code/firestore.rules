@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && !('pro' in request.resource.data) && !('trialUsed' in request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['country', 'locale']);
+      allow delete: if false; // account deletion goes through a Cloud Function
+    }
+    match /payments/{id} { allow read, write: if false; }
+    match /webhookEvents/{id} { allow read, write: if false; }
+  }
+}

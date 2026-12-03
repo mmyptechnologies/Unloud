@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick your loud apps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#151515}a:hover{color:#2F6B55}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F4F1; color: #151515; font-family: 'Geist', system-ui, sans-serif; padding: 48px 24px 28px; display: flex; flex-direction: column; justify-content: space-between">
+  <div style="display: flex; flex-direction: column">
+    <div style="height: 40px; display: flex; align-items: center; justify-content: space-between">
+      <button aria-label="Back" style="width: 44px; height: 44px; margin-left: -10px; border: none; background: transparent; color: #151515; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+      <div style="display: flex; gap: 6px" aria-label="Step 2 of 3">
+        <div style="width: 22px; height: 4px; border-radius: 2px; background: #151515"></div>
+        <div style="width: 22px; height: 4px; border-radius: 2px; background: #151515"></div>
+        <div style="width: 22px; height: 4px; border-radius: 2px; background: #DEDED8"></div>
+      </div>
+    </div>
+
+    <h1 style="margin: 24px 0 0; font-size: 30px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.1">What makes your day loud?</h1>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: #6A6A66">Pick the apps you open without thinking. Unloud only listens to these.</p>
+
+    <div style="margin-top: 20px; display: flex; flex-direction: column; border-top: 1px solid #DEDED8">
+      <sc-for list="{{apps}}" as="app" hint-placeholder-count="5">
+        <button aria-pressed="{{app.pressed}}" onClick="{{app.pick}}" style="height: 60px; width: 100%; padding: 0; border: none; border-bottom: 1px solid #DEDED8; background: transparent; color: #151515; font-family: inherit; display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer">
+          <span style="width: 36px; height: 36px; border-radius: 18px; background: #E7E7E2; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; flex-shrink: 0">{{app.letter}}</span>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+            <span style="font-size: 16px; font-weight: 500">{{app.name}}</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #6A6A66">{{app.usage}} a day</span>
+          </span>
+          <sc-if value="{{app.selected}}" hint-placeholder-val="{{ true }}">
+            <span style="width: 24px; height: 24px; border-radius: 12px; background: #151515; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F4F1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </span>
+          </sc-if>
+          <sc-if value="{{app.unselected}}" hint-placeholder-val="{{ false }}">
+            <span style="width: 24px; height: 24px; border-radius: 12px; box-sizing: border-box; border: 1.5px solid #B9B9B3; flex-shrink: 0"></span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 14px; color: #6A6A66">{{count}} selected</span>
+      <span style="font-family: 'Geist Mono', monospace; font-size: 14px; color: #C2410C">{{total}} a day</span>
+    </div>
+    <a href="Paywall.dc.html" style="height: 56px; border-radius: 28px; background: #151515; color: #F4F4F1; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500">Continue</a>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #6A6A66">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      Your usage never leaves your phone.
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: { ig: true, yt: true, x: true } };
+  }
+  renderVals() {
+    const sel = (this.state && this.state.sel) || {};
+    const list = [
+      { id: 'ig', name: 'Instagram', letter: 'I', mins: 124 },
+      { id: 'yt', name: 'YouTube', letter: 'Y', mins: 78 },
+      { id: 'sc', name: 'Snapchat', letter: 'S', mins: 26 },
+      { id: 'x', name: 'X', letter: 'X', mins: 29 },
+      { id: 'fb', name: 'Facebook', letter: 'F', mins: 12 }
+    ];
+    const fmt = (m) => (m >= 60 ? Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm' : m + 'm');
+    let total = 0, count = 0;
+    const apps = list.map((a) => {
+      const on = !!sel[a.id];
+      if (on) { total += a.mins; count += 1; }
+      return {
+        ...a,
+        usage: fmt(a.mins),
+        selected: on,
+        unselected: !on,
+        pressed: on ? 'true' : 'false',
+        pick: () => this.setState({ sel: { ...sel, [a.id]: !on } })
+      };
+    });
+    return { apps, count: count + (count === 1 ? ' app' : ' apps'), total: fmt(total) };
+  }
+}
+</script>
+</body>
+</html>
