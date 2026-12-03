@@ -24,7 +24,12 @@ void main() {
 
   setUp(() {
     calls = [];
-    perms = {'usageAccess': true, 'overlay': true, 'notifications': true};
+    perms = {
+      'usageAccess': true,
+      'overlay': true,
+      'notifications': true,
+      'serviceRunning': true,
+    };
     messenger.setMockMethodCallHandler(methods, (c) async {
       calls.add(c);
       return switch (c.method) {
@@ -225,6 +230,36 @@ void main() {
     expect(find.textContaining('Blocking is off'), findsOneWidget);
     await tapText(tester, 'Fix');
     expect(calls.last.arguments, {'which': 'overlay'});
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Today restarts a stopped engine and says so if it stays off', (
+    tester,
+  ) async {
+    perms['serviceRunning'] = false;
+    await boot(
+      tester,
+      saved: {
+        PrefKeys.onboardingDone: true,
+        PrefKeys.rules: jsonEncode(
+          rulesToJson(
+            const Rules(
+              loudApps: ['com.facebook.katana'],
+              limits: {'com.facebook.katana': 30},
+              quietHours: defaultQuietHours,
+              strict: false,
+            ),
+            pro: true,
+          ),
+        ),
+      },
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(calls.any((c) => c.method == 'startMonitor'), true);
+    expect(find.textContaining('Blocking stopped'), findsOneWidget);
+    await tapText(tester, 'Check');
+    expect(find.text('Blocking check'), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
 

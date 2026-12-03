@@ -373,6 +373,8 @@
   "keepRunningOnePlus": "Settings › Battery › Battery optimisation › Unloud › Don't optimise. Then Settings › Apps › Unloud › turn on Auto-launch.",
   "blockingOff": "Blocking is off: Unloud needs usage access and display over other apps.",
   "fixPermissions": "Fix",
+  "engineStopped": "Blocking stopped: your phone closed Unloud in the background.",
+  "engineStoppedAction": "Check",
   "shareUrl": "unloud.app",
   "blockingCheck": "Blocking check",
   "blockingCheckBody": "What Unloud sees right now. Open one of your loud apps, come back here and check again.",

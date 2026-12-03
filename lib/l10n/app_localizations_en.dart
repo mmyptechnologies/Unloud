@@ -620,6 +620,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixPermissions => 'Fix';
 
   @override
+  String get engineStopped =>
+      'Blocking stopped: your phone closed Unloud in the background.';
+
+  @override
+  String get engineStoppedAction => 'Check';
+
+  @override
   String get shareUrl => 'unloud.app';
 
   @override

@@ -1096,6 +1096,18 @@ abstract class AppLocalizations {
   /// **'Fix'**
   String get fixPermissions;
 
+  /// No description provided for @engineStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking stopped: your phone closed Unloud in the background.'**
+  String get engineStopped;
+
+  /// No description provided for @engineStoppedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get engineStoppedAction;
+
   /// No description provided for @shareUrl.
   ///
   /// In en, this message translates to:

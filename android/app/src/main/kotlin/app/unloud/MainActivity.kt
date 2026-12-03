@@ -14,7 +14,18 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Survival: restart monitoring whenever the app is opened and rules exist.
+        ensureRunning()
+    }
+
+    override fun onPause() {
+        // Last chance to start while in the foreground (Android 12+ refuses
+        // foreground-service starts from the background).
+        ensureRunning()
+        super.onPause()
+    }
+
+    // Survival: restart monitoring whenever the app is opened and rules exist.
+    private fun ensureRunning() {
         if (!UsageMonitorService.isRunning && RuleStore(this).rules().loudApps.isNotEmpty()) {
             runCatching { UsageMonitorService.start(this) }
         }

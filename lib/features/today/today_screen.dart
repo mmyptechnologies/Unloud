@@ -53,7 +53,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Future<void> _checkPermissions() async {
     if (!ref.read(deviceDataProvider) || ref.read(isIosProvider)) return;
-    final p = await ref.read(blockerChannelProvider).permissions();
+    final ch = ref.read(blockerChannelProvider);
+    var p = await ch.permissions();
+    // Self-heal: the phone may have stopped the engine (battery savers on
+    // OnePlus, Xiaomi, …). Start it again whenever Today is shown.
+    if (p.canBlock &&
+        !p.serviceRunning &&
+        ref.read(rulesProvider).loudApps.isNotEmpty) {
+      await ref.read(rulesProvider.notifier).syncAndStart();
+      await Future<void>.delayed(const Duration(seconds: 1));
+      p = await ch.permissions();
+    }
     if (mounted) setState(() => _perms = p);
   }
 
@@ -107,6 +117,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               onFix: () => ref
                   .read(blockerChannelProvider)
                   .openSettings(p.usageAccess ? 'overlay' : 'usage'),
+            ),
+          ] else if (_perms case final p?
+              when !p.serviceRunning &&
+                  ref.watch(rulesProvider).loudApps.isNotEmpty) ...[
+            const SizedBox(height: USpace.sm),
+            _BlockingOff(
+              text: l10n.engineStopped,
+              action: l10n.engineStoppedAction,
+              onFix: () => context.push(Routes.blockingCheck),
             ),
           ],
           const SizedBox(height: USpace.xs),

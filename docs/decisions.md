@@ -63,3 +63,8 @@ Deviations from the kit docs, and choices the docs left open.
 - Some phones (Xiaomi/HyperOS, Oppo/Realme, Vivo) have their own "pop-up windows while in background" switch that silently stops `ShieldActivity` from opening, even with the overlay permission. If the activity hasn't shown 0.9 s after a block, `ShieldOverlay` puts the same Flutter pause screen (cached shield engine) in a `TYPE_APPLICATION_OVERLAY` window. It is removed on Close, unlock, or when another app comes to the front. Back = go home.
 - The native side tells the shield engine to reload (`app.unloud/shield` → `refresh`) every time it shows, so the right app and reason appear in both modes.
 - Settings › Blocking check (all builds) shows permissions, whether the engine runs, the last app it saw and how the last pause screen was shown.
+
+### Blocking fix 2: keep the engine running
+- Saving rules now starts the engine natively (any new loud app or quiet-hours edit reaches a running engine).
+- MainActivity starts the engine on resume and on pause (the last moment Android allows a foreground-service start).
+- Today restarts a stopped engine and, if it stays off, shows "Blocking stopped" linking to Blocking check.
