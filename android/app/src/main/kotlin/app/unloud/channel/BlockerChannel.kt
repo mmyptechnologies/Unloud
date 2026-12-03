@@ -58,7 +58,7 @@ class BlockerChannel private constructor(private val ctx: Context) : MethodChann
                 BlockerEvents.emit("rulesChanged", emptyMap())
                 // Any edit (new loud app, new quiet hours) must reach a running
                 // engine, so start it here rather than relying on the caller.
-                if (store.rules().loudApps.isNotEmpty && Permissions.usageAccess(ctx)) {
+                if (store.rules().loudApps.isNotEmpty() && Permissions.usageAccess(ctx)) {
                     main.post { UsageMonitorService.start(ctx) }
                 }
                 null
