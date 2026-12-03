@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon, from assets/android/ic_stat_unloud.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M15.55,17.04h0.01a5.95,5.95 0,0 1,5.95,5.95v50.02a5.95,5.95 0,0 1,-5.95,5.95h-0.01a5.95,5.95 0,0 1,-5.95,-5.95v-50.02a5.95,5.95 0,0 1,5.95,-5.95z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36.98,27.76h0.01a5.95,5.95 0,0 1,5.95,5.95v28.58a5.95,5.95 0,0 1,-5.95,5.95h-0.01a5.95,5.95 0,0 1,-5.95,-5.95v-28.58a5.95,5.95 0,0 1,5.95,-5.95z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M58.42,37.28h0.01a5.95,5.95 0,0 1,5.95,5.95v9.53a5.95,5.95 0,0 1,-5.95,5.95h-0.01a5.95,5.95 0,0 1,-5.95,-5.95v-9.53a5.95,5.95 0,0 1,5.95,-5.95z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M79.85,41.45a6.55,6.55 0,1 1,0 13.1a6.55,6.55 0,1 1,0 -13.1z"/>
+</vector>

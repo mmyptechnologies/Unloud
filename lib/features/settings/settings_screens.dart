@@ -88,6 +88,11 @@ class SettingsScreen extends StatelessWidget {
                     title: l10n.designGallery,
                     onTap: () => context.push(Routes.gallery),
                   ),
+                if (kDebugMode)
+                  ValueRow(
+                    title: 'Blocker test bench',
+                    onTap: () => context.push(Routes.blockerDebug),
+                  ),
               ],
             ),
             const SizedBox(height: USpace.xxl),

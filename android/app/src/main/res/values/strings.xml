@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monitor_title">Unloud is keeping things quiet</string>
+    <string name="channel_monitor">Keeping things quiet</string>
+    <string name="channel_alerts">Limits and sessions</string>
+    <string name="limit_warning">%1$s: %2$d minutes left today.</string>
+    <string name="focus_done">You were quiet for %1$d minutes.</string>
+    <string name="focus_running">Loud apps are resting</string>
+    <string name="focus_default_label">Deep work</string>
+</resources>

@@ -21,4 +21,5 @@ abstract final class Routes {
   /// Debug-only design gallery and pause-screen previews.
   static const gallery = '/debug/gallery';
   static const pausePreview = '/debug/pause/:reason';
+  static const blockerDebug = '/debug/blocker';
 }

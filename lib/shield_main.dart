@@ -1,8 +1,9 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
+import 'core/platform/blocker_channel.dart';
 import 'core/theme/unloud_theme.dart';
 import 'data/fake_data.dart';
 import 'data/models.dart';
@@ -15,17 +16,64 @@ import 'l10n/app_localizations.dart';
 @pragma('vm:entry-point')
 void shieldMain() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ShieldApp());
+  runApp(ShieldApp(channel: BlockerChannel()));
 }
 
-class ShieldApp extends StatelessWidget {
-  const ShieldApp({super.key, this.shield});
+class ShieldApp extends StatefulWidget {
+  const ShieldApp({super.key, this.shield, this.channel});
 
-  /// From the `shieldContext` channel call in M2; fake until then.
+  /// Fixed context for tests and previews. When null, it is read from
+  /// [channel] every time the shield comes to the front.
   final ShieldContext? shield;
+  final BlockerChannel? channel;
+
+  @override
+  State<ShieldApp> createState() => _ShieldAppState();
+}
+
+class _ShieldAppState extends State<ShieldApp> {
+  ShieldContext? _shield;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _shield = widget.shield;
+    // The engine is cached and outlives the activity: refresh on each show.
+    _life = AppLifecycleListener(onResume: _load);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final ch = widget.channel;
+    if (widget.shield != null || ch == null) return;
+    final s = await ch.shieldContext();
+    if (mounted && s != null) setState(() => _shield = s);
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _close() async => widget.channel?.goHome();
+
+  Future<void> _unlock(int minutes) async {
+    final ch = widget.channel;
+    if (ch == null) return;
+    final left = await ch.grantUnlock(minutes, package: _shield?.package);
+    // Refused (strict, or none left): show the latest state instead.
+    if (left == null) await _load();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final shield =
+        _shield ??
+        (kDebugMode && widget.channel == null
+            ? FakeData.shield(BlockReason.limit, DateTime.now())
+            : null);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: unloudQuietTheme(),
@@ -36,12 +84,22 @@ class ShieldApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: PauseScreen(
-        shield: shield ?? FakeData.shield(BlockReason.limit, DateTime.now()),
-        // M2: goHome / grantUnlock over the blocker channel.
-        onClose: SystemNavigator.pop,
-        onUnlock: (_) => SystemNavigator.pop(),
-      ),
+      home: shield == null
+          ? const _Blank()
+          : PauseScreen(
+              key: ValueKey('${shield.package}/${shield.reason}'),
+              shield: shield,
+              onClose: _close,
+              onUnlock: _unlock,
+            ),
     );
   }
+}
+
+class _Blank extends StatelessWidget {
+  const _Blank();
+
+  @override
+  Widget build(BuildContext context) =>
+      ColoredBox(color: UPalette.of(context).bg);
 }

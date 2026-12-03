@@ -7,6 +7,7 @@ import '../core/ui/bottom_nav.dart';
 import '../data/fake_data.dart';
 import '../data/models.dart';
 import '../features/focus/focus_screens.dart';
+import '../features/debug/blocker_debug_screen.dart';
 import '../features/gallery/gallery_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/onboarding/keep_running_screen.dart';
@@ -93,6 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       if (kDebugMode) ...[
         simple(Routes.gallery, () => const GalleryScreen()),
+        simple(Routes.blockerDebug, () => const BlockerDebugScreen()),
         GoRoute(
           path: Routes.pausePreview,
           builder: (context, state) {

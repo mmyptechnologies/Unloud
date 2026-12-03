@@ -34,3 +34,9 @@ Deviations from the kit docs, and choices the docs left open.
 - **Blocked websites row** is behind `websiteBlocking = false` (v2).
 - **Design gallery** (`/debug/gallery`) and pause-screen previews exist only in debug builds; reachable from
   the Welcome screen and Settings.
+
+## M2 (Android blocking engine)
+- Kotlin engine logic is pure (RuleEngine, UsageMath, RulesJson, RuleStore over a `KeyValue` interface) so it runs as JVM unit tests: `cd android && ./gradlew :app:testDebugUnitTest` (also in CI).
+- Debug-only "Blocker test bench" (`/debug/blocker`, linked from Settings in debug builds) to try real blocking before M3 wires onboarding and Rules to the engine. Its strings are English and not in the ARB on purpose: it never ships.
+- The shield engine reads `shieldContext` each time ShieldActivity resumes; Close calls `goHome`, Hold-to-open calls `grantUnlock` (the native side finishes the shield when the unlock is granted).
+- Rules JSON: quiet-hours `apps` is always `"all"` until per-window app lists get a UI.

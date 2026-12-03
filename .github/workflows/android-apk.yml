@@ -28,6 +28,9 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
+      - name: Blocking engine unit tests (Kotlin)
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: unloud-debug-apk

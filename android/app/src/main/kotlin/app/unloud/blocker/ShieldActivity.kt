@@ -1,0 +1,81 @@
+package app.unloud.blocker
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
+import app.unloud.UnloudApp
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+
+/** Hosts the pause screen on the pre-warmed "shield" Flutter engine. */
+class ShieldActivity : FlutterActivity() {
+    override fun provideFlutterEngine(context: Context): FlutterEngine? =
+        FlutterEngineCache.getInstance().get(UnloudApp.SHIELD_ENGINE)
+
+    override fun shouldDestroyEngineWithHost(): Boolean = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Back = Close: send the user home, never back into the blocked app.
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() = goHome(this@ShieldActivity)
+            },
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ShieldState.isShowing = true
+        ShieldState.activity = this
+    }
+
+    override fun onPause() {
+        ShieldState.isShowing = false
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (ShieldState.activity === this) ShieldState.activity = null
+        super.onDestroy()
+    }
+
+    companion object {
+        fun goHome(ctx: Context) {
+            ctx.startActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            ShieldState.activity?.finish()
+        }
+    }
+}
+
+/** What the shield engine shows; read by BlockerChannel.shieldContext. */
+object ShieldState {
+    @Volatile var isShowing = false
+
+    @Volatile var activity: ShieldActivity? = null
+
+    @Volatile var pkg: String? = null
+
+    @Volatile var label: String? = null
+
+    @Volatile var reason: BlockReason? = null
+
+    @Volatile var untilMs: Long = 0
+
+    fun set(
+        p: String,
+        l: String,
+        r: BlockReason,
+        until: Long,
+    ) {
+        pkg = p
+        label = l
+        reason = r
+        untilMs = until
+    }
+}
