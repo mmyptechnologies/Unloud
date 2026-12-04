@@ -60,13 +60,32 @@ object RuleEngine {
         if (!rules.pro) return Decision.Allow // free mode: measure only
         if (pkg !in rules.loudApps) return Decision.Allow
         val nowMs = now.toInstant().toEpochMilli()
-        if (unlockUntilMs != null && unlockUntilMs > nowMs) return Decision.Allow
-        if (focus != null && focus.endsAtMs > nowMs) return Decision.Block(BlockReason.FOCUS, focus.endsAtMs)
-        activeQuietWindowEnd(pkg, now, rules)?.let { return Decision.Block(BlockReason.QUIET_HOURS, it) }
-        val limit = rules.limitsMin[pkg]
-        if (limit != null && usedMinToday >= limit) return Decision.Block(BlockReason.LIMIT, nextMidnightMs(now))
-        return Decision.Allow
+        val block =
+            when {
+                focus != null && focus.endsAtMs > nowMs -> Decision.Block(BlockReason.FOCUS, focus.endsAtMs)
+                else ->
+                    activeQuietWindowEnd(pkg, now, rules)?.let { Decision.Block(BlockReason.QUIET_HOURS, it) }
+                        ?: rules.limitsMin[pkg]
+                            ?.takeIf { usedMinToday >= it }
+                            ?.let { Decision.Block(BlockReason.LIMIT, nextMidnightMs(now)) }
+            } ?: return Decision.Allow
+        // An unlock opens the app only for blocks that allow unlocks: one taken
+        // for a daily limit must not carry over into strict quiet hours or a
+        // strict Go quiet session that starts while it runs.
+        val unlocked = unlockUntilMs != null && unlockUntilMs > nowMs
+        return if (unlocked && !isStrict(block.reason, rules, focus)) Decision.Allow else block
     }
+
+    private fun isStrict(
+        reason: BlockReason,
+        rules: Rules,
+        focus: Focus?,
+    ): Boolean =
+        when (reason) {
+            BlockReason.FOCUS -> focus?.strict == true || rules.strict
+            BlockReason.QUIET_HOURS -> rules.strict
+            BlockReason.LIMIT -> false
+        }
 
     /** Whether the pause screen may offer "Open anyway". */
     fun canUnlock(
@@ -76,13 +95,7 @@ object RuleEngine {
         unlocksUsedToday: Int,
     ): Boolean {
         if (unlocksUsedToday >= rules.maxUnlocksPerDay) return false
-        val strictNow =
-            when (reason) {
-                BlockReason.FOCUS -> focus?.strict == true || rules.strict
-                BlockReason.QUIET_HOURS -> rules.strict
-                BlockReason.LIMIT -> false
-            }
-        return !strictNow
+        return !isStrict(reason, rules, focus)
     }
 
     /** End of the quiet window covering [now] for [pkg], or null. Handles windows that cross midnight. */
