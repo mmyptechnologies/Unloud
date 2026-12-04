@@ -31,6 +31,11 @@ jobs:
       - name: Blocking engine unit tests (Kotlin)
         working-directory: android
         run: ./gradlew :app:testDebugUnitTest --no-daemon
+      # Release build (R8 shrinking, release manifest) so store-only failures
+      # show up before upload. Still signed with debug keys until the upload
+      # key is set up.
+      - name: Release app bundle
+        run: flutter build appbundle --release
       - uses: actions/upload-artifact@v4
         with:
           name: unloud-debug-apk
