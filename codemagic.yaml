@@ -46,12 +46,8 @@ workflows:
     scripts:
       - name: Configure Android release signing
         script: |
-          cat <<EOF > android/key.properties
-          storePassword=$CM_KEYSTORE_PASSWORD
-          keyPassword=$CM_KEY_PASSWORD
-          keyAlias=$CM_KEY_ALIAS
-          storeFile=$CM_KEYSTORE_PATH
-          EOF
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
+            "$CM_KEYSTORE_PASSWORD" "$CM_KEY_PASSWORD" "$CM_KEY_ALIAS" "$CM_KEYSTORE_PATH" > android/key.properties
       - name: Get Flutter packages
         script: |
           flutter pub get
@@ -59,11 +55,11 @@ workflows:
         script: |
           flutter analyze
           flutter test
-      - name: Run Kotlin blocking engine unit tests
-        script: |
-          cd android && ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Build signed release App Bundle (.aab)
         script: |
           flutter build appbundle --release
+      - name: Run Kotlin blocking engine unit tests
+        script: |
+          cd android && ./gradlew :app:testDebugUnitTest --no-daemon
     artifacts:
       - build/app/outputs/bundle/release/app-release.aab
