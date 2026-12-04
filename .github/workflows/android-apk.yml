@@ -32,10 +32,27 @@ jobs:
         working-directory: android
         run: ./gradlew :app:testDebugUnitTest --no-daemon
       # Release build (R8 shrinking, release manifest) so store-only failures
-      # show up before upload. Still signed with debug keys until the upload
-      # key is set up.
+      # show up before upload. Signs with the upload key when repository
+      # secrets are configured; otherwise falls back to debug keys.
+      - name: Configure release signing (when secrets are set)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
+              "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" > android/key.properties
+          fi
       - name: Release app bundle
         run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unloud-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: unloud-debug-apk
