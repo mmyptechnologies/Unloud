@@ -110,6 +110,8 @@
   "newRule": "New rule",
   "sectionQuietHours": "Quiet hours",
   "sectionDailyLimits": "Daily limits",
+  "changeLoudApps": "Change loud apps",
+  "@changeLoudApps": {"description": "Row at the end of Daily limits on Rules; opens the app picker."},
   "sectionProtection": "Protection",
   "minutesShort": "{minutes} min",
   "@minutesShort": {

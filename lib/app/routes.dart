@@ -12,6 +12,7 @@ abstract final class Routes {
   static const rules = '/rules';
   static const editQuietHours = '/rules/quiet/:id';
   static const editLimit = '/rules/limit/:package';
+  static const editLoudApps = '/rules/apps';
   static const insights = '/insights';
   static const focusSetup = '/focus';
   static const focusRunning = '/focus/running';

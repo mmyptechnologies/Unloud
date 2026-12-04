@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/routes.dart';
 import '../../core/format.dart';
 import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/buttons.dart';
@@ -76,6 +77,10 @@ class RulesScreen extends ConsumerWidget {
                   value: l10n.minutesShort(rules.limits[p] ?? 15),
                   onTap: () => context.push('/rules/limit/$p'),
                 ),
+              ValueRow(
+                title: l10n.changeLoudApps,
+                onTap: () => context.push(Routes.editLoudApps),
+              ),
             ],
           ),
           const SizedBox(height: USpace.xxl),
@@ -238,7 +243,8 @@ class _EditRuleState extends ConsumerState<EditQuietHoursScreen> {
         bottom: [
           PrimaryButton(
             label: l10n.saveLabel,
-            onPressed: _rule.days.isEmpty
+            // Same start and end would block loud apps all day.
+            onPressed: _rule.days.isEmpty || _rule.start == _rule.end
                 ? null
                 : () {
                     final name = _name.text.trim();

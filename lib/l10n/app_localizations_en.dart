@@ -219,6 +219,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionDailyLimits => 'Daily limits';
 
   @override
+  String get changeLoudApps => 'Change loud apps';
+
+  @override
   String get sectionProtection => 'Protection';
 
   @override
