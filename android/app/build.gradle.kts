@@ -30,6 +30,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release builds run "lint vital", whose analyzer crashes on the
+    // firebase_core plugin's Kotlin (NoSuchMethodError in JavaDocParser, a
+    // lint bug, not our code), failing `flutter build appbundle`. Skip it
+    // for release builds; debug lint still runs on demand.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
