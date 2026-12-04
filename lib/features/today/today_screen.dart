@@ -48,6 +48,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Future<void> _refresh() async {
     await ref.read(todayProvider.notifier).refresh();
+    // Go quiet may have ended while Unloud was in the background.
+    await ref.read(focusProvider.notifier).restore();
     await _checkPermissions();
   }
 
