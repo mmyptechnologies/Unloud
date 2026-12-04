@@ -115,9 +115,21 @@ class RuleEngineTest {
     @Test fun `no limit means no limit block`() =
         assertEquals(Decision.Allow, decide(at(15, 0), used = 999, r = rules.copy(limitsMin = emptyMap())))
 
-    @Test fun `active unlock wins over limit and quiet hours`() {
+    @Test fun `active unlock wins over limit and relaxed quiet hours`() {
         assertEquals(Decision.Allow, decide(at(15, 0), used = 45, unlock = ms(at(15, 10))))
-        assertEquals(Decision.Allow, decide(at(23, 30), unlock = ms(at(23, 35))))
+        assertEquals(Decision.Allow, decide(at(23, 30), unlock = ms(at(23, 35)), r = rules.copy(strict = false)))
+    }
+
+    @Test fun `unlock does not carry into strict quiet hours`() {
+        // Unlocked at 22:50 for a daily limit; strict bedtime starts at 23:00.
+        val d = decide(at(23, 5), used = 45, unlock = ms(at(23, 20))) as Decision.Block
+        assertEquals(BlockReason.QUIET_HOURS, d.reason)
+    }
+
+    @Test fun `unlock does not carry into a strict focus session`() {
+        val focus = Focus(ms(at(16, 0)), strict = true, label = "x")
+        val d = decide(at(15, 0), unlock = ms(at(15, 5)), focus = focus, r = rules.copy(strict = false)) as Decision.Block
+        assertEquals(BlockReason.FOCUS, d.reason)
     }
 
     @Test fun `expired unlock no longer allows`() = assertTrue(decide(at(15, 0), used = 45, unlock = ms(at(14, 59))) is Decision.Block)
@@ -134,7 +146,7 @@ class RuleEngineTest {
 
     @Test fun `unlock wins over focus`() {
         val focus = Focus(ms(at(16, 0)), strict = false, label = "x")
-        assertEquals(Decision.Allow, decide(at(15, 0), unlock = ms(at(15, 5)), focus = focus))
+        assertEquals(Decision.Allow, decide(at(15, 0), unlock = ms(at(15, 5)), focus = focus, r = rules.copy(strict = false)))
     }
 
     @Test fun `strict mode disables unlocks in quiet hours but not for limits`() {

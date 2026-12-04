@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app/onboarding_state.dart';
 import '../core/platform/blocker_channel.dart';
 import '../core/platform/blocker_provider.dart';
 import '../features/today/noise_score.dart';
@@ -352,7 +353,12 @@ class PickedAppsNotifier extends Notifier<Set<String>> {
   Set<String> build() {
     final apps = ref.watch(installedAppsProvider).value ?? const [];
     final saved = ref.read(rulesProvider).loudApps;
-    if (ref.read(deviceDataProvider) && saved.isNotEmpty) return saved.toSet();
+    // Coming back to the list (or changing apps from Rules later): start
+    // from what the user already picked.
+    if ((ref.read(deviceDataProvider) || ref.read(onboardingDoneProvider)) &&
+        saved.isNotEmpty) {
+      return saved.toSet();
+    }
     return apps
         .where((a) => socialPackages.contains(a.package))
         .take(3)
@@ -397,10 +403,16 @@ class FocusNotifier extends Notifier<FocusSession?> {
     return null;
   }
 
-  /// Picks up a session that is still running (after an app restart).
+  /// Picks up a session that is still running (after an app restart), and
+  /// drops one the engine already ended while Unloud was in the background.
   Future<void> restore() async {
+    if (!ref.read(deviceDataProvider)) return;
     final f = await ref.read(blockerChannelProvider).focusState();
-    if (f == null || !f.running) return;
+    if (f == null) return;
+    if (!f.running) {
+      if (state != null) state = null;
+      return;
+    }
     state = FocusSession(
       label: f.label,
       minutes: f.minutes,
