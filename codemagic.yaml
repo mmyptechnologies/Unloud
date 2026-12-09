@@ -12,12 +12,12 @@ workflows:
       flutter: 3.50.1
       xcode: latest
     scripts:
-      - name: Set up code signing settings on Xcode project
-        script: |
-          xcode-project use-profiles
       - name: Get Flutter packages
         script: |
           flutter pub get
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
       - name: Run Flutter analyzer and tests
         script: |
           flutter analyze
