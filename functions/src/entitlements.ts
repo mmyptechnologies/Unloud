@@ -5,13 +5,14 @@ export type ProStatus = "trial" | "active" | "grace" | "cancelled" | "halted" | 
 
 export interface ProEntitlement {
   active: boolean;
-  source: "play" | "razorpay";
+  source: "play" | "apple" | "razorpay";
   plan: Plan;
   currency: Currency | string;
   status: ProStatus;
   trialEndsAt?: Timestamp | null;
   currentPeriodEnd?: Timestamp | null;
   playPurchaseToken?: string;
+  appleOriginalTransactionId?: string;
   razorpaySubscriptionId?: string;
 }
 

@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { markTrialUsed, setPro } from "./entitlements";
 
@@ -70,21 +71,32 @@ export const verifyApplePurchase = onCall(
       .filter((item) => item.product_id === productId || item.product_id === "unloud_pro")
       .sort((a, b) => Number(b.expires_date_ms ?? 0) - Number(a.expires_date_ms ?? 0))[0];
 
+    const plan = productId.includes("month") ? "monthly" : "yearly";
     const expiresMs = Number(latest?.expires_date_ms ?? 0);
     const active = expiresMs > Date.now();
     if (!active) {
-      await setPro(uid, false, { source: "apple" });
+      await setPro(uid, {
+        active: false,
+        source: "apple",
+        plan,
+        currency: "USD",
+        status: "expired",
+        currentPeriodEnd: expiresMs ? Timestamp.fromMillis(expiresMs) : null,
+      });
       return { pro: false };
     }
 
-    const plan = productId.includes("month") ? "monthly" : "yearly";
-    await setPro(uid, true, {
+    const isTrial = latest?.is_trial_period === "true";
+    await setPro(uid, {
+      active: true,
       source: "apple",
       plan,
-      expiresAt: new Date(expiresMs),
+      currency: "USD",
+      status: isTrial ? "trial" : "active",
+      currentPeriodEnd: Timestamp.fromMillis(expiresMs),
       appleOriginalTransactionId: latest?.original_transaction_id ?? BUNDLE_ID,
     });
-    if (latest?.is_trial_period === "true") {
+    if (isTrial) {
       await markTrialUsed(uid);
     }
     return { pro: true, expiresAt: expiresMs };

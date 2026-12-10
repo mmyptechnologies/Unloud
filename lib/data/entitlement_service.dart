@@ -38,15 +38,25 @@ final entitlementProvider = StreamProvider<EntitlementState>((ref) {
       .map((snap) {
     final data = snap.data();
     if (data == null) return const EntitlementState(pro: false);
-    final ts = data['proExpiresAt'];
+    final rawPro = data['pro'];
+    if (rawPro is bool) {
+      return EntitlementState(
+        pro: rawPro,
+        trialUsed: data['trialUsed'] as bool? ?? false,
+      );
+    }
+    if (rawPro is! Map<String, dynamic>) {
+      return const EntitlementState(pro: false);
+    }
+    final ts = rawPro['currentPeriodEnd'];
     final expiresAt = ts is Timestamp ? ts.toDate() : null;
-    final active = (data['pro'] as bool? ?? false) &&
+    final active = (rawPro['active'] as bool? ?? false) &&
         (expiresAt == null || expiresAt.isAfter(DateTime.now()));
     return EntitlementState(
       pro: active,
       trialUsed: data['trialUsed'] as bool? ?? false,
-      source: data['proSource'] as String?,
-      plan: data['proPlan'] as String?,
+      source: rawPro['source'] as String?,
+      plan: rawPro['plan'] as String?,
       expiresAt: expiresAt,
     );
   });
