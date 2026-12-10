@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
+import '../../core/analytics.dart';
 import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/choice_widgets.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
+import '../../data/billing_service.dart';
+import '../../data/device.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -24,6 +29,23 @@ class PaywallScreen extends ConsumerStatefulWidget {
 
 class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   String _plan = 'yearly';
+  Map<BillingPlan, StoreProductInfo> _products = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    Analytics.log('paywall_view', {'source': widget.source ?? 'app'});
+    unawaited(_loadProducts());
+  }
+
+  Future<void> _loadProducts() async {
+    if (!ref.read(deviceDataProvider)) return;
+    final list = await ref.read(billingBackendProvider).loadProducts();
+    if (!mounted || list.isEmpty) return;
+    setState(() {
+      _products = {for (final p in list) p.plan: p};
+    });
+  }
 
   void _later(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -121,7 +143,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           PrimaryButton(
             label: selected.hasTrial ? l10n.startTrial : l10n.continueLabel,
             // M7 starts the purchase; for now it continues to Today.
-            onPressed: () => context.go(Routes.today),
+            onPressed: () async {
+              final kind =
+                  _plan == 'yearly' ? BillingPlan.yearly : BillingPlan.monthly;
+              final product = _products[kind];
+              if (ref.read(deviceDataProvider) && product != null) {
+                await ref.read(billingBackendProvider).buy(product);
+                return;
+              }
+              if (context.mounted) context.go(Routes.today);
+            },
           ),
           Text(
             selected.hasTrial
@@ -134,7 +165,23 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             alignment: WrapAlignment.center,
             spacing: USpace.xl,
             children: [
-              TextLink(label: l10n.restore, onPressed: () => _later(context)),
+              TextLink(
+                label: l10n.restore,
+                onPressed: () async {
+                  if (!ref.read(deviceDataProvider)) {
+                    _later(context);
+                    return;
+                  }
+                  await ref.read(billingBackendProvider).restore();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Checking store purchases…'),
+                      ),
+                    );
+                  }
+                },
+              ),
               TextLink(label: l10n.terms, onPressed: () => _later(context)),
               TextLink(label: l10n.privacy, onPressed: () => _later(context)),
             ],

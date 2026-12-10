@@ -1,0 +1,71 @@
+{
+  "project_info": {
+    "project_number": "1082929383173",
+    "project_id": "unloud-app",
+    "storage_bucket": "unloud-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1082929383173:android:4ef2bbd778e0374049596c",
+        "android_client_info": {
+          "package_name": "app.unloud"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1082929383173-12s5ot4ldp579kg4vmqsrc7pdshvakf3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.unloud",
+            "certificate_hash": "b887ad87066f4cdddd11960bd427c1293f3548ea"
+          }
+        },
+        {
+          "client_id": "1082929383173-3pmg15i7pjuan8biebkpmpt4hrc2tgjf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.unloud",
+            "certificate_hash": "7f6ae1869a232157db55389f31b501191b547ad0"
+          }
+        },
+        {
+          "client_id": "1082929383173-kft62dd5ferhuirid2npspdusqspmh6a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.unloud",
+            "certificate_hash": "a29a82441d6a7a5897f6f19f117353de2d2b4cea"
+          }
+        },
+        {
+          "client_id": "1082929383173-ol2hkgngjfefmjucpmtllm3s6uconier.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCORpHa1Q0XXGDLyaQ5N5DJ0GjyY0zP8U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1082929383173-ol2hkgngjfefmjucpmtllm3s6uconier.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1082929383173-3qluq8dcu1klao80jurob998vng7j4hm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.unloud",
+                "app_store_id": "6843124681"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

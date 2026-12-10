@@ -1,0 +1,27 @@
+{
+  "name": "unloud-functions",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,auth",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "@googleapis/androidpublisher": "^42.3.1",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "razorpay": "^2.9.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/node": "^26.6.11",
+    "vitest": "^5.1.2"
+  }
+}

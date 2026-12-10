@@ -8,6 +8,7 @@ import '../core/platform/blocker_channel.dart';
 import '../core/platform/blocker_provider.dart';
 import '../features/today/noise_score.dart';
 import 'device.dart';
+import 'entitlement_service.dart';
 import 'fake_data.dart';
 import 'models.dart';
 import 'rules_json.dart';
@@ -15,9 +16,12 @@ import 'rules_json.dart';
 /// Clock, overridable in tests and screenshots.
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
-/// Until billing lands (M7) the engine treats everyone as Pro, so blocking
-/// can be tried end to end. M7 replaces this with the verified entitlement.
-final proProvider = Provider<bool>((_) => true);
+/// Verified Pro entitlement from Firestore (`users/{uid}.pro`), or `true` in
+/// fake/test mode when `deviceDataProvider` is false.
+final proProvider = Provider<bool>((ref) {
+  if (!ref.watch(deviceDataProvider)) return true;
+  return ref.watch(entitlementProvider).value?.pro ?? false;
+});
 
 // ---------------------------------------------------------------------------
 // Installed apps and their names

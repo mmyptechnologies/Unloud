@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,17 +8,22 @@ import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/rows.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
+import '../../data/auth_service.dart';
+import '../../data/billing_service.dart';
+import '../../data/device.dart';
 import '../../l10n/app_localizations.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    void later() =>
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.comingLater)));
+    final user = ref.watch(authUserProvider).value;
+    final isIos = ref.watch(isIosProvider);
+    void showMsg(String msg) =>
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    void later() => showMsg(l10n.comingLater);
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -46,11 +52,39 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: USpace.sm),
             HairlineList(
               children: [
-                ValueRow(
-                  title: l10n.accountGuest,
-                  subtitle: l10n.accountGuestSub,
-                  onTap: later,
-                ),
+                if (user == null || user.isAnonymous) ...[
+                  ValueRow(
+                    title: l10n.accountGuest,
+                    subtitle: l10n.accountGuestSub,
+                    onTap: () async {
+                      try {
+                        await ref
+                            .read(authBackendProvider)
+                            .linkOrSignInWithGoogle();
+                      } on Object catch (e) {
+                        if (context.mounted) showMsg('Sign-in failed: $e');
+                      }
+                    },
+                  ),
+                  if (isIos)
+                    ValueRow(
+                      title: 'Sign in with Apple',
+                      onTap: () async {
+                        try {
+                          await ref
+                              .read(authBackendProvider)
+                              .linkOrSignInWithApple();
+                        } on Object catch (e) {
+                          if (context.mounted) showMsg('Sign-in failed: $e');
+                        }
+                      },
+                    ),
+                ] else
+                  ValueRow(
+                    title: user.label,
+                    subtitle: 'Sign out',
+                    onTap: () => ref.read(authBackendProvider).signOut(),
+                  ),
               ],
             ),
             const SizedBox(height: USpace.xxl),
@@ -58,7 +92,19 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: USpace.sm),
             HairlineList(
               children: [
-                ValueRow(title: l10n.restorePurchases, onTap: later),
+                ValueRow(
+                  title: l10n.restorePurchases,
+                  onTap: () async {
+                    try {
+                      await ref.read(billingBackendProvider).restore();
+                      if (context.mounted) {
+                        showMsg('Checking store purchases…');
+                      }
+                    } on Object catch (e) {
+                      if (context.mounted) showMsg('Restore failed: $e');
+                    }
+                  },
+                ),
                 ValueRow(title: l10n.manageSubscription, onTap: later),
                 ValueRow(
                   title: l10n.billingInfo,
@@ -85,7 +131,39 @@ class SettingsScreen extends StatelessWidget {
                 ValueRow(
                   title: l10n.deleteAccount,
                   titleColor: UColors.loud,
-                  onTap: later,
+                  onTap: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(l10n.deleteAccount),
+                        content: const Text(
+                          'This permanently deletes your Unloud account and entitlement record. Store subscriptions must be cancelled in Google Play or App Store.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text(
+                              l10n.deleteAccount,
+                              style: const TextStyle(color: UColors.loud),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm != true) return;
+                    try {
+                      await ref.read(authBackendProvider).deleteAccount();
+                      if (context.mounted) {
+                        showMsg('Account deleted.');
+                      }
+                    } on Object catch (e) {
+                      if (context.mounted) showMsg('Delete failed: $e');
+                    }
+                  },
                 ),
                 if (kDebugMode)
                   ValueRow(
@@ -101,7 +179,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: USpace.xxl),
             Text(
-              '${l10n.version} 0.1.0',
+              '${l10n.version} 0.2.0',
               textAlign: TextAlign.center,
               style: UText.mono12.copyWith(color: UColors.muted),
             ),
