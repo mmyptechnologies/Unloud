@@ -442,6 +442,12 @@ abstract class AppLocalizations {
   /// **'Daily limits'**
   String get sectionDailyLimits;
 
+  /// Row at the end of Daily limits on Rules; opens the app picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Change loud apps'**
+  String get changeLoudApps;
+
   /// No description provided for @sectionProtection.
   ///
   /// In en, this message translates to:

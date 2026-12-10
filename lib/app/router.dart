@@ -59,6 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       simple(Routes.onboardingApps, () => const PickAppsScreen()),
+      simple(Routes.editLoudApps, () => const PickAppsScreen(editing: true)),
       simple(
         Routes.onboardingOverlay,
         () => const PermissionScreen(

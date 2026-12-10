@@ -199,7 +199,9 @@ class UsageMonitorService : Service() {
         val limit = rules.limitsMin[pkg] ?: return
         if (limit - used in 1..5 && store.markWarned(pkg)) {
             notify(
-                WARN_ID + pkg.hashCode() % 1000,
+                // floorMod: hashCode can be negative, and a negative id could replace
+                // the ongoing notification (42) or the focus one (43).
+                WARN_ID + Math.floorMod(pkg.hashCode(), 1000),
                 getString(R.string.limit_warning, labelOf(pkg), limit - used),
             )
         }

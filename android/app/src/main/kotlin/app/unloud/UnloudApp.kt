@@ -17,7 +17,11 @@ class UnloudApp : Application() {
         val engine = FlutterEngine(this)
         BlockerChannel.register(this, engine, withEvents = false)
         engine.dartExecutor.executeDartEntrypoint(
-            DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "shieldMain"),
+            DartExecutor.DartEntrypoint(
+                loader.findAppBundlePath(),
+                "package:unloud/shield_main.dart",
+                "shieldMain",
+            ),
         )
         FlutterEngineCache.getInstance().put(SHIELD_ENGINE, engine)
     }
