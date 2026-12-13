@@ -267,7 +267,7 @@ void main() {
     await boot(tester, platform: TargetPlatform.iOS);
     await tapText(tester, 'Get started');
     expect(find.text('Unloud needs Screen Time access'), findsOneWidget);
-    await tapText(tester, 'Continue');
+    await tapText(tester, 'Continue to settings');
     expect(find.text('2 apps · 1 category'), findsOneWidget);
     await tapText(tester, 'Change apps');
     expect(calls.any((c) => c.method == 'pickApps'), true);
