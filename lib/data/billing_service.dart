@@ -60,20 +60,19 @@ class StoreBillingBackend implements BillingBackend {
   StoreBillingBackend({
     InAppPurchase? iap,
     FirebaseFunctions? functions,
-    void Function(String message)? onError,
+    this.onError,
   })  : _iap = iap ?? InAppPurchase.instance,
         _functions =
-            functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1'),
-        _onError = onError {
+            functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1') {
     _sub = _iap.purchaseStream.listen(
       _onPurchases,
-      onError: (Object e) => _onError?.call(e.toString()),
+      onError: (Object e) => onError?.call(e.toString()),
     );
   }
 
   final InAppPurchase _iap;
   final FirebaseFunctions _functions;
-  final void Function(String message)? _onError;
+  final void Function(String message)? onError;
   late final StreamSubscription<List<PurchaseDetails>> _sub;
 
   @override
@@ -109,7 +108,7 @@ class StoreBillingBackend implements BillingBackend {
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
       if (p.status == PurchaseStatus.error) {
-        _onError?.call(p.error?.message ?? 'Purchase failed');
+        onError?.call(p.error?.message ?? 'Purchase failed');
       } else if (p.status == PurchaseStatus.purchased ||
           p.status == PurchaseStatus.restored) {
         await _verifyOnServer(p);

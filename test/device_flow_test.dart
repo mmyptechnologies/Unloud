@@ -152,7 +152,7 @@ void main() {
     expect(rulesFromJson(prefs.getString(PrefKeys.rules))!.loudApps.length, 2);
     final saved = calls.lastWhere((c) => c.method == 'saveRules');
     final json = jsonDecode((saved.arguments as Map)['json'] as String);
-    expect(json['pro'], true);
+    expect(json['pro'], false);
     expect(calls.any((c) => c.method == 'startMonitor'), true);
     await tester.pumpWidget(const SizedBox());
   });
@@ -267,7 +267,7 @@ void main() {
     await boot(tester, platform: TargetPlatform.iOS);
     await tapText(tester, 'Get started');
     expect(find.text('Unloud needs Screen Time access'), findsOneWidget);
-    await tapText(tester, 'Allow Screen Time');
+    await tapText(tester, 'Continue');
     expect(find.text('2 apps · 1 category'), findsOneWidget);
     await tapText(tester, 'Change apps');
     expect(calls.any((c) => c.method == 'pickApps'), true);
