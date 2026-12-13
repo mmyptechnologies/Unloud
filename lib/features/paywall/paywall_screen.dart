@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/routes.dart';
 import '../../core/analytics.dart';
@@ -182,8 +183,22 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   }
                 },
               ),
-              TextLink(label: l10n.terms, onPressed: () => _later(context)),
-              TextLink(label: l10n.privacy, onPressed: () => _later(context)),
+              TextLink(
+                label: l10n.terms,
+                onPressed: () => launchUrl(
+                  Uri.parse(
+                    'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+                  ),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+              TextLink(
+                label: l10n.privacy,
+                onPressed: () => launchUrl(
+                  Uri.parse('https://mmyptechnologies.github.io/Unloud/privacy.html'),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
             ],
           ),
         ],

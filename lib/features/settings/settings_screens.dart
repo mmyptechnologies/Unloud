@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/routes.dart';
 import '../../core/theme/unloud_theme.dart';
@@ -105,7 +106,17 @@ class SettingsScreen extends ConsumerWidget {
                     }
                   },
                 ),
-                ValueRow(title: l10n.manageSubscription, onTap: later),
+                ValueRow(
+                  title: l10n.manageSubscription,
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                      isIos
+                          ? 'https://apps.apple.com/account/subscriptions'
+                          : 'https://play.google.com/store/account/subscriptions',
+                    ),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
                 ValueRow(
                   title: l10n.billingInfo,
                   onTap: () => context.push(Routes.billingInfo),
@@ -125,8 +136,24 @@ class SettingsScreen extends ConsumerWidget {
                   title: l10n.blockingCheck,
                   onTap: () => context.push(Routes.blockingCheck),
                 ),
-                ValueRow(title: l10n.privacyPolicy, onTap: later),
-                ValueRow(title: l10n.termsOfService, onTap: later),
+                ValueRow(
+                  title: l10n.privacyPolicy,
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                      'https://mmyptechnologies.github.io/Unloud/privacy.html',
+                    ),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ValueRow(
+                  title: l10n.termsOfService,
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                      'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+                    ),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
                 ValueRow(title: l10n.contactSupport, onTap: later),
                 ValueRow(
                   title: l10n.deleteAccount,
@@ -214,7 +241,9 @@ class BillingInfoScreen extends StatelessWidget {
           TitleRow(title: l10n.billingInfoTitle),
           const SizedBox(height: USpace.md),
           Text(
-            l10n.billingInfoBody,
+            defaultTargetPlatform == TargetPlatform.iOS
+                ? 'Subscriptions are billed and managed through your Apple ID in App Store account settings.'
+                : l10n.billingInfoBody,
             style: UText.body.copyWith(color: UColors.muted),
           ),
         ],

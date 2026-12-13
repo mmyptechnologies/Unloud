@@ -161,12 +161,11 @@ class _PermissionScreenState extends ConsumerState<PermissionScreen> {
         ],
         bottom: [
           PrimaryButton(
-            label: widget.kind == PermissionKind.screenTime
-                ? l10n.permAllow
-                : l10n.permContinue,
+            label: l10n.permContinue,
             onPressed: _ask,
           ),
-          SecondaryButton(label: l10n.notNow, onPressed: _next),
+          if (widget.kind != PermissionKind.screenTime)
+            SecondaryButton(label: l10n.notNow, onPressed: _next),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
