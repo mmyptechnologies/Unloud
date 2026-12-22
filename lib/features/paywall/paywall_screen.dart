@@ -12,8 +12,10 @@ import '../../core/ui/buttons.dart';
 import '../../core/ui/choice_widgets.dart';
 import '../../core/ui/screen.dart';
 import '../../core/ui/u_icon.dart';
+import '../../data/auth_service.dart';
 import '../../data/billing_service.dart';
 import '../../data/device.dart';
+import '../../data/entitlement_service.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -60,9 +62,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final plans = ref.watch(plansProvider);
+    final isIos = ref.watch(isIosProvider);
+    final ent = ref.watch(entitlementProvider).value;
+    final user = ref.watch(authUserProvider).value;
     final yearly = plans.firstWhere((p) => p.id == 'yearly');
     final monthly = plans.firstWhere((p) => p.id == 'monthly');
+    final yearlyPrice = _products[BillingPlan.yearly]?.price ?? yearly.price;
+    final monthlyPrice = _products[BillingPlan.monthly]?.price ?? monthly.price;
     final selected = _plan == 'yearly' ? yearly : monthly;
+    final selectedPrice = _plan == 'yearly' ? yearlyPrice : monthlyPrice;
+    final trialEligible = selected.hasTrial && (ent?.isTrialEligible ?? true);
+    final storeLabel = isIos ? 'App Store' : 'Google Play';
     final benefits = [
       (UIcons.block, l10n.benefitBlock),
       (UIcons.moon, l10n.benefitQuiet),
@@ -129,21 +139,26 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           PlanOption(
             title: l10n.planYearly,
             subtitle: l10n.planYearlySub(yearly.perMonth ?? ''),
-            price: yearly.price,
+            price: yearlyPrice,
             selected: _plan == 'yearly',
-            onTap: () => setState(() => _plan = 'yearly'),
+            onTap: () {
+              Analytics.log('plan_selected', {'plan': 'yearly'});
+              setState(() => _plan = 'yearly');
+            },
           ),
           PlanOption(
             title: l10n.planMonthly,
             subtitle: l10n.planMonthlySub,
-            price: monthly.price,
+            price: monthlyPrice,
             selected: _plan == 'monthly',
-            onTap: () => setState(() => _plan = 'monthly'),
+            onTap: () {
+              Analytics.log('plan_selected', {'plan': 'monthly'});
+              setState(() => _plan = 'monthly');
+            },
           ),
           const SizedBox(height: 0),
           PrimaryButton(
-            label: selected.hasTrial ? l10n.startTrial : l10n.continueLabel,
-            // M7 starts the purchase; for now it continues to Today.
+            label: trialEligible ? l10n.startTrial : l10n.continueLabel,
             onPressed: () async {
               final kind =
                   _plan == 'yearly' ? BillingPlan.yearly : BillingPlan.monthly;
@@ -156,12 +171,19 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             },
           ),
           Text(
-            selected.hasTrial
-                ? l10n.trialFinePrint(selected.price)
-                : l10n.monthlyFinePrint(selected.price),
+            trialEligible
+                ? 'Free for 3 days, then $selectedPrice/year. Auto-renews unless canceled at least 24 hours before the trial ends in $storeLabel.'
+                : '$selectedPrice/${_plan == 'yearly' ? 'year' : 'month'}. Auto-renews until canceled anytime in $storeLabel.',
             textAlign: TextAlign.center,
             style: UText.small.copyWith(color: UColors.muted),
           ),
+          if (user == null || user.isAnonymous)
+            Center(
+              child: TextLink(
+                label: 'Already subscribed? Sign in',
+                onPressed: () => context.push(Routes.auth),
+              ),
+            ),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: USpace.xl,

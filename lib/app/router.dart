@@ -7,6 +7,8 @@ import '../core/ui/bottom_nav.dart';
 import '../data/device.dart';
 import '../data/fake_data.dart';
 import '../data/models.dart';
+import '../features/account/account_screen.dart';
+import '../features/account/auth_screen.dart';
 import '../features/focus/focus_screens.dart';
 import '../features/debug/blocker_debug_screen.dart';
 import '../features/gallery/gallery_screen.dart';
@@ -82,6 +84,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       simple(Routes.billingInfo, () => const BillingInfoScreen()),
       simple(Routes.settings, () => const SettingsScreen()),
+      GoRoute(
+        path: Routes.auth,
+        builder: (_, state) =>
+            AuthScreen(returnTo: state.uri.queryParameters['returnTo']),
+      ),
+      simple(Routes.account, () => const AccountScreen()),
       simple(
         Routes.keepRunningHelp,
         () => const KeepRunningScreen(inOnboarding: false),

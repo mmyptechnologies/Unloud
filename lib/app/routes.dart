@@ -17,6 +17,8 @@ abstract final class Routes {
   static const focusSetup = '/focus';
   static const focusRunning = '/focus/running';
   static const settings = '/settings';
+  static const auth = '/auth';
+  static const account = '/account';
   static const keepRunningHelp = '/settings/keep-running';
   static const blockingCheck = '/settings/blocking-check';
 

@@ -12,6 +12,7 @@ import '../../core/ui/u_icon.dart';
 import '../../data/auth_service.dart';
 import '../../data/billing_service.dart';
 import '../../data/device.dart';
+import '../../data/entitlement_service.dart';
 import '../../l10n/app_localizations.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -21,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authUserProvider).value;
+    final ent = ref.watch(entitlementProvider).value;
     final isIos = ref.watch(isIosProvider);
     void showMsg(String msg) =>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
@@ -53,39 +55,27 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: USpace.sm),
             HairlineList(
               children: [
-                if (user == null || user.isAnonymous) ...[
+                if (user == null || user.isAnonymous)
                   ValueRow(
                     title: l10n.accountGuest,
-                    subtitle: l10n.accountGuestSub,
-                    onTap: () async {
-                      try {
-                        await ref
-                            .read(authBackendProvider)
-                            .linkOrSignInWithGoogle();
-                      } on Object catch (e) {
-                        if (context.mounted) showMsg('Sign-in failed: $e');
-                      }
-                    },
-                  ),
-                  if (isIos)
-                    ValueRow(
-                      title: 'Sign in with Apple',
-                      onTap: () async {
-                        try {
-                          await ref
-                              .read(authBackendProvider)
-                              .linkOrSignInWithApple();
-                        } on Object catch (e) {
-                          if (context.mounted) showMsg('Sign-in failed: $e');
-                        }
-                      },
-                    ),
-                ] else
+                    subtitle: 'Sign in with Email, Google, or manage account',
+                    onTap: () => context.push(Routes.account),
+                  )
+                else
                   ValueRow(
                     title: user.label,
-                    subtitle: 'Sign out',
-                    onTap: () => ref.read(authBackendProvider).signOut(),
+                    subtitle: user.providersSummary,
+                    onTap: () => context.push(Routes.account),
                   ),
+                ValueRow(
+                  title: 'Membership',
+                  value: (ent?.pro ?? false) ? ent!.statusLabel : 'Free',
+                  onTap: () => context.push(
+                    (ent?.pro ?? false)
+                        ? Routes.account
+                        : '${Routes.paywall}?source=settings',
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: USpace.xxl),
@@ -206,7 +196,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: USpace.xxl),
             Text(
-              '${l10n.version} 0.2.0',
+              '${l10n.version} 2.0.0',
               textAlign: TextAlign.center,
               style: UText.mono12.copyWith(color: UColors.muted),
             ),

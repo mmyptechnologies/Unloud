@@ -6,7 +6,7 @@ import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { logger } from "firebase-functions";
-import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { getFirestore, FieldValue, type Transaction } from "firebase-admin/firestore";
 import { razorpayAllowed, razorpayPlan, currencyFor, TRIAL_DAYS, type Plan } from "./pricing";
 import { setPro, markTrialUsed, tsFromSeconds } from "./entitlements";
 import { reportExternalTransaction, reportRefund, type ReportInput } from "./playReporting";
@@ -118,7 +118,7 @@ export const verifyRazorpayPayment = onCall(
 /** Runs once per subscription (from the checkout verify OR the subscription.authenticated webhook). */
 async function onAuthenticated(subId: string) {
   const ref = db().doc(`payments/${subId}`);
-  const pay = await db().runTransaction(async (tx) => {
+  const pay = await db().runTransaction(async (tx: Transaction) => {
     const d = (await tx.get(ref)).data();
     if (!d || d.authHandled) return null;
     tx.update(ref, { authHandled: true, status: "authenticated" });
