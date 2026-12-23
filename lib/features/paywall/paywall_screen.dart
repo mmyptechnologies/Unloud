@@ -71,7 +71,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final monthlyPrice = _products[BillingPlan.monthly]?.price ?? monthly.price;
     final selected = _plan == 'yearly' ? yearly : monthly;
     final selectedPrice = _plan == 'yearly' ? yearlyPrice : monthlyPrice;
-    final trialEligible = selected.hasTrial && (ent?.isTrialEligible ?? true);
+    final trialEligible =
+        selected.hasTrial &&
+        (!ref.watch(deviceDataProvider) || (ent?.isTrialEligible ?? true));
     final storeLabel = isIos ? 'App Store' : 'Google Play';
     final benefits = [
       (UIcons.block, l10n.benefitBlock),

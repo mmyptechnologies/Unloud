@@ -187,6 +187,11 @@ void main() {
         _wrap(const AuthScreen(), platform: TargetPlatform.iOS),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Continue with Apple'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Continue with Apple'), findsOneWidget);
     });
 
@@ -220,7 +225,17 @@ void main() {
       expect(find.text('Pro · Yearly'), findsOneWidget);
       expect(find.text('App Store'), findsOneWidget);
       expect(find.text('Verified'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Link Google account'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Link Google account'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Link Apple account'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Link Apple account'), findsOneWidget);
     });
   });
