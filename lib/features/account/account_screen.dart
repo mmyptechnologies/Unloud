@@ -80,10 +80,12 @@ class AccountScreen extends ConsumerWidget {
                   ValueRow(
                     title: user.displayName ?? 'Unloud member',
                     subtitle: user.email ?? user.providersSummary,
+                    onTap: () {},
                   ),
                   ValueRow(
                     title: 'Sign-in methods',
                     value: user.providersSummary,
+                    onTap: () {},
                   ),
                   if (user.hasEmailPassword)
                     ValueRow(
@@ -138,16 +140,19 @@ class AccountScreen extends ConsumerWidget {
                           ? 'Pro · Monthly'
                           : 'Pro · Yearly')
                       : 'Free',
+                  onTap: () {},
                 ),
                 if (isPro && ent?.status != null)
                   ValueRow(
                     title: 'Status',
                     value: ent!.statusLabel,
+                    onTap: () {},
                   ),
                 if (isPro && ent?.expiresAt != null)
                   ValueRow(
                     title: ent!.status == 'trial' ? 'Trial ends' : 'Renews / ends',
                     value: _formatDate(ent.expiresAt!),
+                    onTap: () {},
                   ),
                 if (isPro && ent?.source != null)
                   ValueRow(
@@ -157,6 +162,7 @@ class AccountScreen extends ConsumerWidget {
                       'play' => 'Google Play',
                       _ => ent.source!,
                     },
+                    onTap: () {},
                   ),
                 ValueRow(
                   title: 'Restore purchases',

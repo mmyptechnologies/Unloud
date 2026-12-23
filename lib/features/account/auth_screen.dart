@@ -168,17 +168,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               style: UText.body.copyWith(color: UColors.muted),
             ),
             const SizedBox(height: USpace.xl),
-            SegmentedToggle<_AuthMode>(
-              values: const [_AuthMode.signIn, _AuthMode.register],
-              labels: const ['Sign in', 'Create account'],
-              value: _mode,
-              onChanged: _busy
-                  ? (_) {}
-                  : (m) => setState(() {
-                        _mode = m;
-                        _error = null;
-                        _notice = null;
-                      }),
+            ChipGroup(
+              children: [
+                ChipToggle(
+                  label: 'Sign in',
+                  selected: !isRegister,
+                  onTap: _busy
+                      ? null
+                      : () => setState(() {
+                            _mode = _AuthMode.signIn;
+                            _error = null;
+                            _notice = null;
+                          }),
+                ),
+                ChipToggle(
+                  label: 'Create account',
+                  selected: isRegister,
+                  onTap: _busy
+                      ? null
+                      : () => setState(() {
+                            _mode = _AuthMode.register;
+                            _error = null;
+                            _notice = null;
+                          }),
+                ),
+              ],
             ),
             const SizedBox(height: USpace.xl),
             Form(
@@ -258,7 +272,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       padding: const EdgeInsets.all(USpace.md),
                       decoration: BoxDecoration(
                         color: UColors.loud.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(URadius.md),
+                        borderRadius: BorderRadius.circular(URadius.card),
                         border: Border.all(
                           color: UColors.loud.withValues(alpha: 0.35),
                         ),
@@ -275,7 +289,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       padding: const EdgeInsets.all(USpace.md),
                       decoration: BoxDecoration(
                         color: UColors.calm.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(URadius.md),
+                        borderRadius: BorderRadius.circular(URadius.card),
                         border: Border.all(
                           color: UColors.calm.withValues(alpha: 0.35),
                         ),
