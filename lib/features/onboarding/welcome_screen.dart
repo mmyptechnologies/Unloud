@@ -44,7 +44,10 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(height: USpace.lg),
               Text(
                 coreVisionMessage,
-                style: UText.bodyStrong.copyWith(color: UColors.calm),
+                style: UText.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: UColors.calm,
+                ),
               ),
               const SizedBox(height: USpace.md),
               Container(

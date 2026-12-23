@@ -206,7 +206,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                       Expanded(
                         child: Text(
                           'Level ${growth.level} · ${growth.levelTitle}',
-                          style: UText.bodyStrong.copyWith(color: UColors.ink),
+                          style: UText.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: UColors.ink,
+                          ),
                         ),
                       ),
                       Text(

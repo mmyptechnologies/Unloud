@@ -81,7 +81,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                       Expanded(
                         child: Text(
                           'Level ${growth.level} · ${growth.levelTitle}',
-                          style: UText.bodyStrong.copyWith(color: UColors.ink),
+                          style: UText.body.copyWith(fontWeight: FontWeight.w600, color: UColors.ink),
                         ),
                       ),
                       Text(
@@ -127,7 +127,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                   const SizedBox(height: USpace.xs),
                   Text(
                     '${reclaimed.yearlyHours.round()} hours a year (~${reclaimed.yearlyDays.round()} full days)',
-                    style: UText.bodyStrong.copyWith(color: UColors.ink),
+                    style: UText.body.copyWith(fontWeight: FontWeight.w600, color: UColors.ink),
                   ),
                   const SizedBox(height: USpace.xs),
                   Text(
