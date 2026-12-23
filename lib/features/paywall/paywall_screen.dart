@@ -113,7 +113,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            "Don't just go quiet — reclaim up to ~96 days every year to train, study, and build a better version of yourself.",
+            'Reclaim up to ~96 days every year for your goals.',
             style: UText.body.copyWith(color: UColors.muted),
           ),
           const SizedBox(height: USpace.section),
