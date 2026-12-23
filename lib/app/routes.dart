@@ -19,6 +19,7 @@ abstract final class Routes {
   static const settings = '/settings';
   static const auth = '/auth';
   static const account = '/account';
+  static const challenges = '/challenges';
   static const keepRunningHelp = '/settings/keep-running';
   static const blockingCheck = '/settings/blocking-check';
 

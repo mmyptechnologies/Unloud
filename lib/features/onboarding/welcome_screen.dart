@@ -6,6 +6,7 @@ import '../../app/routes.dart';
 import '../../core/theme/unloud_theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../l10n/app_localizations.dart';
+import '../growth/growth_model.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -40,6 +41,34 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: USpace.md),
               Text(l10n.tagline, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: USpace.lg),
+              Text(
+                coreVisionMessage,
+                style: UText.bodyStrong.copyWith(color: UColors.calm),
+              ),
+              const SizedBox(height: USpace.md),
+              Container(
+                padding: const EdgeInsets.all(USpace.lg),
+                decoration: BoxDecoration(
+                  color: UColors.chip,
+                  borderRadius: BorderRadius.circular(URadius.card),
+                  border: Border.all(color: UColors.hairline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'RECLAIM UP TO ~96 DAYS EVERY YEAR',
+                      style: UText.mono12Caps.copyWith(color: UColors.calm),
+                    ),
+                    const SizedBox(height: USpace.xs),
+                    Text(
+                      'You spend hours scrolling and streaming. Reclaim that time to train, study, read, and build discipline.',
+                      style: UText.small.copyWith(color: UColors.muted),
+                    ),
+                  ],
+                ),
+              ),
               const Spacer(),
               PrimaryButton(
                 label: l10n.getStarted,

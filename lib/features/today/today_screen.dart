@@ -15,6 +15,8 @@ import '../../core/ui/u_icon.dart';
 import '../../data/device.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../growth/challenges_provider.dart';
+import '../growth/growth_model.dart';
 import 'noise_ring.dart';
 
 /// Screen 03: noise ring, today's stats, loud apps vs limits, Go quiet.
@@ -76,7 +78,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final stats = ref.watch(todayStatsProvider);
     final rules = ref.watch(rulesProvider);
     final noise = ref.watch(noiseProvider);
+    final growth = ref.watch(growthProvider);
     final left = rules.budgetMinutes - stats.loudMinutes;
+    final reclaimed = TimeReclaimedStats.fromDailyMinutes(
+      left > 0 ? left : defaultReclaimedDailyMinutes,
+    );
 
     return SafeArea(
       bottom: false,
@@ -179,6 +185,48 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ref.read(focusProvider) == null
                   ? Routes.focusSetup
                   : Routes.focusRunning,
+            ),
+          ),
+          const SizedBox(height: USpace.xl),
+          InkWell(
+            borderRadius: BorderRadius.circular(URadius.card),
+            onTap: () => context.push(Routes.challenges),
+            child: Container(
+              padding: const EdgeInsets.all(USpace.lg),
+              decoration: BoxDecoration(
+                color: UColors.chip,
+                borderRadius: BorderRadius.circular(URadius.card),
+                border: Border.all(color: UColors.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Level ${growth.level} · ${growth.levelTitle}',
+                          style: UText.bodyStrong.copyWith(color: UColors.ink),
+                        ),
+                      ),
+                      Text(
+                        '${growth.streakDays}d streak',
+                        style: UText.mono12.copyWith(color: UColors.calm),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: USpace.xs),
+                  Text(
+                    'Daily challenges · ${growth.completedToday.length}/${growth.unlockedChallenges.length} done today',
+                    style: UText.small.copyWith(color: UColors.muted),
+                  ),
+                  const SizedBox(height: USpace.sm),
+                  Text(
+                    'On track to reclaim ${reclaimed.yearlyHours.round()}h/yr (~${reclaimed.yearlyDays.round()} days) — ${reclaimed.yearlyWorkouts} workouts or ${reclaimed.yearlyBooks} books.',
+                    style: UText.small.copyWith(color: UColors.calm),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

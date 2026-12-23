@@ -10,6 +10,7 @@ import '../data/models.dart';
 import '../features/account/account_screen.dart';
 import '../features/account/auth_screen.dart';
 import '../features/focus/focus_screens.dart';
+import '../features/growth/challenges_screen.dart';
 import '../features/debug/blocker_debug_screen.dart';
 import '../features/gallery/gallery_screen.dart';
 import '../features/insights/insights_screen.dart';
@@ -90,6 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             AuthScreen(returnTo: state.uri.queryParameters['returnTo']),
       ),
       simple(Routes.account, () => const AccountScreen()),
+      simple(Routes.challenges, () => const ChallengesScreen()),
       simple(
         Routes.keepRunningHelp,
         () => const KeepRunningScreen(inOnboarding: false),
