@@ -260,7 +260,9 @@ class AccountScreen extends ConsumerWidget {
                         await auth.deleteAccount();
                         if (context.mounted) {
                           msg('Account deleted.');
-                          context.pop();
+                          if (GoRouter.maybeOf(context)?.canPop() ?? false) {
+                            context.pop();
+                          }
                         }
                       } on AuthFailure catch (e) {
                         if (context.mounted) msg(e.message);

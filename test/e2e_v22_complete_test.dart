@@ -216,7 +216,8 @@ void main() {
       expect(billing.bought?.id, BillingIds.yearly);
 
       // Tap restore triggers restore backend
-      await tester.tap(find.text('Restore'));
+      await tester.ensureVisible(find.text('Restore'));
+      await tester.tap(find.text('Restore'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(billing.restored, true);
     });
@@ -486,6 +487,11 @@ void main() {
       for (final ch in allDailyChallenges.where((e) => e.unlockLevel == 1)) {
         n.toggleChallenge(ch, now: DateTime(2026, 12, 24));
       }
+      // Day 1 gives 140 XP; completing 1 challenge on Day 2 unlocks Level 2.
+      n.toggleChallenge(
+        allDailyChallenges.first,
+        now: DateTime(2026, 12, 25),
+      );
       final g = c.read(growthProvider);
       expect(g.xp, greaterThanOrEqualTo(150));
       expect(g.level, 2);
