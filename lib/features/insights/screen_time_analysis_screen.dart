@@ -157,7 +157,7 @@ class _ScreenTimeAnalysisScreenState
                   Text(
                     actualMinutes == null
                         ? '—'
-                        : formatDuration(actualMinutes),
+                        : formatMinutes(actualMinutes),
                     style: UText.headline.copyWith(color: UColors.ink),
                   ),
                   const SizedBox(height: USpace.sm),
@@ -174,7 +174,7 @@ class _ScreenTimeAnalysisScreenState
                   ),
                   const SizedBox(height: USpace.xs),
                   Text(
-                    'Daily limit goal: ${formatDuration(rules.budgetMinutes)} · Blocks shown today: ${stats.blocksToday}',
+                    'Daily limit goal: ${formatMinutes(rules.budgetMinutes)} · Blocks shown today: ${stats.blockedOpens}',
                     style: UText.mono12.copyWith(color: UColors.muted),
                   ),
                 ],
@@ -225,17 +225,17 @@ class _ScreenTimeAnalysisScreenState
                 ],
               ),
             ),
-            if (stats.byApp.isNotEmpty && actualMinutes != null) ...[
+            if (stats.perApp.isNotEmpty && actualMinutes != null) ...[
               const SizedBox(height: USpace.xxl),
               const SectionLabel('Most distracting apps today'),
               const SizedBox(height: USpace.sm),
               HairlineList(
                 children: [
-                  for (final entry in (stats.byApp.entries.toList()
+                  for (final entry in (stats.perApp.entries.toList()
                         ..sort((a, b) => b.value.compareTo(a.value))))
                     ValueRow(
                       title: ref.watch(appLabelProvider(entry.key)),
-                      value: formatDuration(entry.value),
+                      value: formatMinutes(entry.value),
                       onTap: () => context.push('/rules/limit/${entry.key}'),
                     ),
                 ],
