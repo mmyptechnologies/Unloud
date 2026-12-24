@@ -221,6 +221,8 @@ void main() {
       expect(billing.bought?.id, BillingIds.yearly);
 
       // Tap restore triggers restore backend
+      await tester.ensureVisible(find.text('Restore'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Restore'));
       await tester.pumpAndSettle();
       expect(billing.restored, true);
