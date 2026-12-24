@@ -215,9 +215,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(billing.bought?.id, BillingIds.yearly);
 
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       // Tap restore triggers restore backend
-      await tester.ensureVisible(find.text('Restore'));
-      await tester.tap(find.text('Restore'), warnIfMissed: false);
+      await tester.tap(find.text('Restore'));
       await tester.pumpAndSettle();
       expect(billing.restored, true);
     });

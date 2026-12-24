@@ -271,9 +271,11 @@ class GrowthNotifier extends Notifier<GrowthState> {
     final today = _dayKey(clock);
     final yesterday = _dayKey(clock.subtract(const Duration(days: 1)));
 
-    final alreadyDone = state.completedToday.contains(challenge.id);
+    final isNewDay = state.lastActiveDay != null && state.lastActiveDay != today;
+    final currentCompleted = isNewDay ? <String>{} : state.completedToday;
+    final alreadyDone = currentCompleted.contains(challenge.id);
     if (alreadyDone) {
-      final nextSet = {...state.completedToday}..remove(challenge.id);
+      final nextSet = {...currentCompleted}..remove(challenge.id);
       state = GrowthState(
         xp: (state.xp - challenge.xp).clamp(0, 1 << 30),
         streakDays: state.streakDays,
@@ -286,7 +288,7 @@ class GrowthNotifier extends Notifier<GrowthState> {
       final nextStreak = isFirstToday
           ? (state.lastActiveDay == yesterday ? state.streakDays + 1 : 1)
           : state.streakDays;
-      final nextSet = {...state.completedToday, challenge.id};
+      final nextSet = {...currentCompleted, challenge.id};
       state = GrowthState(
         xp: state.xp + challenge.xp,
         streakDays: nextStreak,
