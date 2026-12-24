@@ -82,11 +82,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permContinue => 'Continue to settings';
 
   @override
-  String get pickTitle => 'What makes your day loud?';
+  String get pickTitle => 'Which apps distract you most?';
 
   @override
   String get pickBody =>
-      'Pick the apps you open without thinking. Unloud only listens to these.';
+      'Pick the apps you open without thinking. Unloud will help you pause and limit these.';
 
   @override
   String pickPerDay(String time) {
@@ -130,7 +130,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallSubtitle => 'Everything in Unloud, free for 3 days.';
 
   @override
-  String get benefitBlock => 'Block loud apps and websites';
+  String get benefitBlock => 'Block distracting apps and websites';
 
   @override
   String get benefitQuiet => 'Quiet hours for sleep, mornings, work';
@@ -192,7 +192,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noiseCaption => 'Scroll and it gets noisy. Rest and it settles.';
 
   @override
-  String get statLoudTime => 'Loud time';
+  String get statLoudTime => 'Distracting time';
 
   @override
   String get statPickups => 'Pickups';
@@ -201,7 +201,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statLeftToday => 'Left today';
 
   @override
-  String get loudAppsToday => 'Loud apps today';
+  String get loudAppsToday => 'Distracting apps today';
 
   @override
   String get goQuiet => 'Go quiet';
@@ -219,7 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionDailyLimits => 'Daily limits';
 
   @override
-  String get changeLoudApps => 'Change loud apps';
+  String get changeLoudApps => 'Change blocked apps';
 
   @override
   String get sectionProtection => 'Protection';
@@ -257,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleApps => 'Apps';
 
   @override
-  String get ruleAllLoudApps => 'All loud apps';
+  String get ruleAllLoudApps => 'All distracting apps';
 
   @override
   String get deleteRule => 'Delete rule';
@@ -291,7 +291,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusSetupBody =>
-      'Every loud app stays blocked until the timer ends.';
+      'Every distracting app stays blocked until the timer ends.';
 
   @override
   String get focusLength => 'Length';
@@ -377,11 +377,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pauseBodyQuiet =>
-      'Your quiet hours are on. Loud apps open again when they end.';
+      'Your quiet hours are on. Distracting apps open again when they end.';
 
   @override
   String get pauseBodyFocus =>
-      'Every loud app is resting until your session ends.';
+      'Every distracting app is resting until your session ends.';
 
   @override
   String get breatheIn => 'Breathe in';
@@ -436,10 +436,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get month => 'Month';
 
   @override
-  String get loudTimeLast7 => 'loud time, last 7 days';
+  String get loudTimeLast7 => 'distracting time, last 7 days';
 
   @override
-  String get loudTimeLast30 => 'loud time, last 30 days';
+  String get loudTimeLast30 => 'distracting time, last 30 days';
 
   @override
   String vsWeekBefore(String delta) {
@@ -463,7 +463,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opensBlocked => 'Opens blocked';
 
   @override
-  String get loudTimeTotal => 'Loud time';
+  String get loudTimeTotal => 'Distracting time';
 
   @override
   String get shareReceipt => 'Share receipt';
@@ -652,7 +652,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkService => 'Unloud running';
 
   @override
-  String get checkLoudApps => 'Loud apps';
+  String get checkLoudApps => 'Blocked apps';
 
   @override
   String get checkLastApp => 'Last app seen';

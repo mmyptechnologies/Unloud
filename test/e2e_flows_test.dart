@@ -259,8 +259,8 @@ void main() {
   testWidgets('loud apps can be changed after onboarding', (tester) async {
     final prefs = await boot(tester);
     await tapText(tester, 'Rules');
-    await tapText(tester, 'Change loud apps');
-    expect(find.text('What makes your day loud?'), findsOneWidget);
+    await tapText(tester, 'Change blocked apps');
+    expect(find.text('Which apps distract you most?'), findsOneWidget);
     expect(find.text('2 apps selected'), findsOneWidget);
 
     await tapText(tester, 'YouTube'); // drop
@@ -284,7 +284,7 @@ void main() {
     await boot(tester);
     await tapText(tester, 'Go quiet');
     expect(
-      find.text('Every loud app stays blocked until the timer ends.'),
+      find.text('Every distracting app stays blocked until the timer ends.'),
       findsOneWidget,
     );
     await tapText(tester, '25m');
@@ -303,7 +303,7 @@ void main() {
     await holdToEnd(tester);
     final end = calls.lastWhere((c) => c.method == 'endFocus');
     expect(end.arguments, {'force': false});
-    expect(find.text('LOUD TIME'), findsOneWidget); // back on Today
+    expect(find.text('DISTRACTING TIME'), findsOneWidget); // back on Today
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -375,7 +375,7 @@ void main() {
     await boot(tester);
     await tapText(tester, 'Insights');
     // Last 7 days at 40m = 4h 40m, previous week 60m a day = 7h.
-    expect(find.text('loud time, last 7 days'), findsOneWidget);
+    expect(find.text('distracting time, last 7 days'), findsOneWidget);
     expect(find.text('4h 40m'), findsOneWidget);
     expect(find.textContaining('vs the week before'), findsOneWidget);
     expect(find.text("TODAY'S RECEIPT"), findsOneWidget);
@@ -383,7 +383,7 @@ void main() {
     expect(find.text('Share receipt'), findsOneWidget);
 
     await tapText(tester, 'Month');
-    expect(find.text('loud time, last 30 days'), findsOneWidget);
+    expect(find.text('distracting time, last 30 days'), findsOneWidget);
     expect(find.text('20h 00m'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

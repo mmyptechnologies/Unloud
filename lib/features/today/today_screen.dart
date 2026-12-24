@@ -17,6 +17,7 @@ import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../growth/challenges_provider.dart';
 import '../growth/growth_model.dart';
+import 'motivational_carousel.dart';
 import 'noise_ring.dart';
 
 /// Screen 03: noise ring, today's stats, loud apps vs limits, Go quiet.
@@ -231,6 +232,26 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: USpace.lg),
+          const MotivationalCarousel(),
+          const SizedBox(height: USpace.lg),
+          Row(
+            children: [
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Workout & study',
+                  onPressed: () => context.push(Routes.routines),
+                ),
+              ),
+              const SizedBox(width: USpace.sm),
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Screen-time analysis',
+                  onPressed: () => context.push(Routes.screenTime),
+                ),
+              ),
+            ],
           ),
         ],
       ),

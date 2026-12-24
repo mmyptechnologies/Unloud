@@ -122,7 +122,7 @@ void main() {
     await tapText(tester, 'Get started');
     // Usage access is already on, so Continue goes straight to the apps.
     await tapText(tester, 'Continue to settings');
-    expect(find.text('What makes your day loud?'), findsOneWidget);
+    expect(find.text('Which apps distract you most?'), findsOneWidget);
     // Social/video apps are preselected; WhatsApp and Wikipedia are not.
     expect(find.text('2 apps selected'), findsOneWidget);
     await tapText(tester, 'Continue');
@@ -181,7 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining("can't see your loud apps"), findsOneWidget);
     await tapText(tester, 'Not now');
-    expect(find.text('What makes your day loud?'), findsOneWidget);
+    expect(find.text('Which apps distract you most?'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -200,7 +200,7 @@ void main() {
         PrefKeys.appLabels: jsonEncode({'com.instagram.android': 'Insta'}),
       },
     );
-    expect(find.text('LOUD TIME'), findsOneWidget);
+    expect(find.text('DISTRACTING TIME'), findsOneWidget);
     expect(find.text('33m'), findsWidgets);
     expect(find.text('7'), findsOneWidget); // pickups
     expect(find.text('Insta'), findsOneWidget);

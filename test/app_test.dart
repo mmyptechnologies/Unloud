@@ -20,7 +20,7 @@ void main() {
 
     await tester.tap(find.text('Continue to settings'));
     await tester.pumpAndSettle();
-    expect(find.text('What makes your day loud?'), findsOneWidget);
+    expect(find.text('Which apps distract you most?'), findsOneWidget);
     expect(find.text('3 apps selected'), findsOneWidget);
 
     await tester.tap(find.text('Continue'));
@@ -41,7 +41,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Go quiet'), findsOneWidget);
-    expect(find.text('LOUD TIME'), findsOneWidget);
+    expect(find.text('DISTRACTING TIME'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
