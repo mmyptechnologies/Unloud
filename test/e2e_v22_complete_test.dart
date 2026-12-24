@@ -179,6 +179,11 @@ void main() {
     testWidgets('hides free trial when trialUsed=true on real device', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final billing = _TestBillingBackend(
         products: const [
           StoreProductInfo(
@@ -214,11 +219,6 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(billing.bought?.id, BillingIds.yearly);
-
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
 
       // Tap restore triggers restore backend
       await tester.tap(find.text('Restore'));
