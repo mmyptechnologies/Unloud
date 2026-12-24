@@ -102,11 +102,13 @@ class _MotivationalCarouselState extends State<MotivationalCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 122,
+          height: 156,
           child: PageView.builder(
             controller: _controller,
             itemCount: _slides.length,
-            onPageChanged: (i) => setState(() => _index = i),
+            onPageChanged: (i) {
+              if (mounted) setState(() => _index = i);
+            },
             itemBuilder: (_, i) {
               final s = _slides[i];
               return Container(

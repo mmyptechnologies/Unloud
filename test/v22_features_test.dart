@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:unloud/core/theme/unloud_theme.dart';
+import 'package:unloud/core/ui/u_icon.dart';
 import 'package:unloud/features/insights/savings_analyzer.dart';
 import 'package:unloud/features/insights/screen_time_analysis_screen.dart';
 import 'package:unloud/features/paywall/paywall_screen.dart';
@@ -36,17 +37,17 @@ void main() {
     expect(find.text('Start 3-day free trial'), findsOneWidget);
 
     // Dismiss 1 -> Step 2 (₹15/day)
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byType(UIconButton).first);
     await tester.pumpAndSettle();
     expect(find.text('Invest ~₹15/day in your future'), findsOneWidget);
 
     // Dismiss 2 -> Step 3 (₹99/mo one-time offer)
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byType(UIconButton).first);
     await tester.pumpAndSettle();
     expect(find.text('One-time offer: ₹99 / month'), findsOneWidget);
 
     // Dismiss 3 -> Step 4 (3-day free trial)
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byType(UIconButton).first);
     await tester.pumpAndSettle();
     expect(find.text('Try Unloud free for 3 days'), findsOneWidget);
     expect(find.text('Continue with limited free mode'), findsOneWidget);
@@ -108,7 +109,7 @@ void main() {
     await tester.pumpWidget(_wrap(const ScreenTimeAnalysisScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Screen-time analysis'), findsOneWidget);
-    expect(find.text('What you could save'), findsOneWidget);
+    expect(find.text('WHAT YOU COULD SAVE'), findsOneWidget);
     expect(find.text('30m/day'), findsOneWidget);
     expect(find.text('1h/day'), findsOneWidget);
     expect(find.text('2h/day'), findsOneWidget);
