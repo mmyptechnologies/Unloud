@@ -184,6 +184,12 @@ void main() {
         _app(
           const PaywallScreen(),
           deviceData: true,
+          user: const AuthUser(
+            uid: 'u1',
+            isAnonymous: false,
+            email: 'member@unloud.app',
+            providerIds: ['password'],
+          ),
           billing: billing,
           entitlement: const EntitlementState(pro: false),
         ),
