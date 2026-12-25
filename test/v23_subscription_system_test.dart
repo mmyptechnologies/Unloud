@@ -111,7 +111,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        const PaywallScreen(countryCodeOverride: 'IN'),
+        child: const PaywallScreen(countryCodeOverride: 'IN'),
         deviceData: true,
         user: signedInMember,
         billing: billing,
@@ -160,7 +160,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        const PaywallScreen(countryCodeOverride: 'US'),
+        child: const PaywallScreen(countryCodeOverride: 'US'),
         deviceData: true,
         user: const AuthUser(uid: 'anon', isAnonymous: true),
         billing: billing,
@@ -189,7 +189,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        const PaywallScreen(countryCodeOverride: 'US'),
+        child: const PaywallScreen(countryCodeOverride: 'US'),
         deviceData: true,
         user: signedInMember,
         entitlement: const EntitlementState(pro: false),

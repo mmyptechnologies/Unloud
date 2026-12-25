@@ -16,7 +16,6 @@ import '../../data/auth_service.dart';
 import '../../data/billing_service.dart';
 import '../../data/device.dart';
 import '../../data/entitlement_service.dart';
-import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Four-step conversion funnel:
@@ -180,7 +179,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final yearlyPrice = pricing.yearlyDisplay;
     final monthlyPrice = pricing.monthlyDisplay;
     final selectedPrice = _plan == 'yearly' ? yearlyPrice : monthlyPrice;
-    final trialEligible = !deviceMode || (ent?.isTrialEligible ?? true);
+    final trialEligible =
+        !deviceMode || (_products.isNotEmpty && (ent?.isTrialEligible ?? true));
     final storeLabel = isIos ? 'App Store' : 'Google Play';
     // On real devices, Step 4 cannot be bypassed without an active plan/trial.
     final allowFinalExit = !deviceMode || isPro;

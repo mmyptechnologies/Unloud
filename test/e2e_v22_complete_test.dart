@@ -225,7 +225,7 @@ void main() {
       );
       await tester.pumpWidget(
         _app(
-          const PaywallScreen(source: 'e2e'),
+          const PaywallScreen(source: 'e2e', countryCodeOverride: 'IN'),
           deviceData: true,
           user: const AuthUser(
             uid: 'u1',
@@ -262,17 +262,19 @@ void main() {
         await tester.tap(find.byType(UIconButton).first);
         await tester.pumpAndSettle();
       }
-      expect(find.text('Monthly plan: ₹249 / month'), findsOneWidget);
-      expect(find.textContaining('₹99'), findsNothing);
-      await tester.ensureVisible(find.text('Choose monthly'));
+      expect(find.text('One-time offer: ₹99 / month'), findsOneWidget);
+      await tester.ensureVisible(find.text('Claim ₹99/month offer'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose monthly'));
+      await tester.tap(find.text('Claim ₹99/month offer'));
       await tester.pumpAndSettle();
-      expect(billing.bought?.id, BillingIds.monthly);
+      // promo99 must never silently fall back to charging the monthly product.
+      expect(billing.bought?.id, BillingIds.yearly);
     });
 
     testWidgets('walks all 4 dismissal steps with clear copy', (tester) async {
-      await tester.pumpWidget(_app(const PaywallScreen(source: 'e2e')));
+      await tester.pumpWidget(
+        _app(const PaywallScreen(source: 'e2e', countryCodeOverride: 'IN')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Start 3-day free trial'), findsOneWidget);
@@ -286,7 +288,7 @@ void main() {
 
       await tester.tap(find.byType(UIconButton).first);
       await tester.pumpAndSettle();
-      expect(find.text('Try Unloud free for 3 days'), findsOneWidget);
+      expect(find.text('Try Unloud Pro free for 3 days'), findsOneWidget);
       expect(find.text('Continue with limited free mode'), findsOneWidget);
     });
   });

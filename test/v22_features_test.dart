@@ -30,7 +30,9 @@ void main() {
   testWidgets('PaywallScreen walks all 4 conversion steps on dismiss', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(const PaywallScreen(source: 'test')));
+    await tester.pumpWidget(
+      _wrap(const PaywallScreen(source: 'test', countryCodeOverride: 'IN')),
+    );
     await tester.pumpAndSettle();
 
     // Step 1: Main offer
@@ -49,7 +51,7 @@ void main() {
     // Dismiss 3 -> Step 4 (3-day free trial)
     await tester.tap(find.byType(UIconButton).first);
     await tester.pumpAndSettle();
-    expect(find.text('Try Unloud free for 3 days'), findsOneWidget);
+    expect(find.text('Try Unloud Pro free for 3 days'), findsOneWidget);
     expect(find.text('Continue with limited free mode'), findsOneWidget);
   });
 
