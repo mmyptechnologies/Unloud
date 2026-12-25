@@ -3,8 +3,6 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { markTrialUsed, setPro } from "./entitlements";
 import { recordSubscriptionEvent } from "./subscriptionsDb";
 
-const BUNDLE_ID = "app.unloud";
-
 interface AppleVerifyResponse {
   status: number;
   latest_receipt_info?: Array<{
