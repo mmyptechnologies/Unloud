@@ -6,9 +6,18 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == uid
         && !('pro' in request.resource.data) && !('trialUsed' in request.resource.data);
       allow update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['country', 'locale']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['country', 'locale', 'platform', 'lastSeenAt', 'email', 'displayName']);
       allow delete: if false; // account deletion goes through a Cloud Function
     }
+    match /subscriptions/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // server Admin SDK only
+      match /history/{eventId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+    match /subscription_transactions/{txId} { allow read, write: if false; }
     match /payments/{id} { allow read, write: if false; }
     match /webhookEvents/{id} { allow read, write: if false; }
   }

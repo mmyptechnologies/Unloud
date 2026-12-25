@@ -20,16 +20,17 @@ import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Four-step conversion funnel:
-/// 1. Main offer (Yearly / Monthly)
-/// 2. Dismissal 1 -> Motivational daily-value offer (~₹15/day)
-/// 3. Dismissal 2 -> Special one-time offer (₹99/month, ~₹3.30/day)
-/// 4. Dismissal 3 -> 3-day free trial with visible countdown & clear terms
+/// 1. Main offer (Yearly / Monthly — localized INR / USD)
+/// 2. Dismissal 1 -> Daily-value offer (₹15/day or $0.49/day)
+/// 3. Dismissal 2 -> One-time offer (₹99/mo or $1.99/mo — strict promo SKU only)
+/// 4. Dismissal 3 -> Redesigned 3-day free trial (non-bypassable on device when !pro)
 enum PaywallStep { main, dailyValue, promo99, freeTrial }
 
 class PaywallScreen extends ConsumerStatefulWidget {
-  const PaywallScreen({super.key, this.source});
+  const PaywallScreen({super.key, this.source, this.countryCodeOverride});
 
   final String? source;
+  final String? countryCodeOverride;
 
   @override
   ConsumerState<PaywallScreen> createState() => _PaywallScreenState();
@@ -56,21 +57,22 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     });
   }
 
-  void _later(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).comingLater)),
-    );
+  void _msg(BuildContext context, String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  void _later(BuildContext context) =>
+      _msg(context, AppLocalizations.of(context).comingLater);
+
   void _exitPaywall() {
-    if (context.canPop()) {
+    if (GoRouter.maybeOf(context)?.canPop() ?? false) {
       context.pop();
-    } else {
+    } else if (GoRouter.maybeOf(context) != null) {
       context.go(Routes.today);
     }
   }
 
-  void _onDismissPressed() {
+  void _onDismissPressed({required bool allowExit}) {
     switch (_step) {
       case PaywallStep.main:
         Analytics.log('paywall_step', {'step': 'daily_value'});
@@ -82,46 +84,95 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         Analytics.log('paywall_step', {'step': 'free_trial'});
         setState(() => _step = PaywallStep.freeTrial);
       case PaywallStep.freeTrial:
+        if (!allowExit) {
+          _msg(
+            context,
+            'Activate your 3-day free trial or sign in to an active Unloud Pro account to continue.',
+          );
+          return;
+        }
         Analytics.log('paywall_step', {'step': 'closed'});
         _exitPaywall();
     }
   }
 
+  /// Enforces mandatory sign-in before any real payment and prevents SKU
+  /// price mismatches (Step 3 strictly requires `BillingIds.promo99`).
   Future<void> _startPurchase(BillingPlan kind) async {
-    final product = _products[kind];
-    if (ref.read(deviceDataProvider) && product != null) {
-      await ref.read(billingBackendProvider).buy(product);
+    final deviceMode = ref.read(deviceDataProvider);
+    final user = ref.read(authUserProvider).value;
+
+    // 1. Mandatory authentication before payment on real devices.
+    if (deviceMode && (user == null || user.isAnonymous)) {
+      _msg(context, 'Please sign in first to link your subscription.');
+      final ret = Uri.encodeComponent('${Routes.paywall}?source=auth');
+      if (GoRouter.maybeOf(context) != null) {
+        context.push('${Routes.auth}?returnTo=$ret');
+      }
       return;
     }
-    if (context.mounted) _exitPaywall();
+
+    // 2. Strict SKU lookup — NEVER fall back from promo99 to monthly/yearly!
+    final product = _products[kind];
+    if (deviceMode) {
+      if (product == null) {
+        final message = kind == BillingPlan.promo99
+            ? 'This promotional offer is not active in the store yet. No charge was made.'
+            : 'Store pricing is unavailable right now. Please try again.';
+        _msg(context, message);
+        return;
+      }
+      try {
+        await ref.read(billingBackendProvider).buy(product);
+      } on Object catch (e) {
+        if (mounted) _msg(context, 'Purchase could not start: $e');
+      }
+      return;
+    }
+
+    if (mounted) _exitPaywall();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final plans = ref.watch(plansProvider);
     final isIos = ref.watch(isIosProvider);
+    final deviceMode = ref.watch(deviceDataProvider);
     final ent = ref.watch(entitlementProvider).value;
     final user = ref.watch(authUserProvider).value;
-    final yearly = plans.firstWhere((p) => p.id == 'yearly');
-    final monthly = plans.firstWhere((p) => p.id == 'monthly');
-    final yearlyPrice = _products[BillingPlan.yearly]?.price ?? yearly.price;
-    final monthlyPrice = _products[BillingPlan.monthly]?.price ?? monthly.price;
-    final selected = _plan == 'yearly' ? yearly : monthly;
-    final selectedPrice = _plan == 'yearly' ? yearlyPrice : monthlyPrice;
-    final trialEligible =
-        selected.hasTrial &&
-        (!ref.watch(deviceDataProvider) || (ent?.isTrialEligible ?? true));
-    final storeLabel = isIos ? 'App Store' : 'Google Play';
+    final isPro = ent?.pro ?? false;
 
-    final (headline, subtitle, ctaLabel, finePrint, ctaAction, dismissLabel) =
-        switch (_step) {
+    final pricing = LocalizedPricing.forCountry(
+      countryCode: widget.countryCodeOverride,
+      yearlyProduct: _products[BillingPlan.yearly],
+      monthlyProduct: _products[BillingPlan.monthly],
+      promoProduct: _products[BillingPlan.promo99],
+    );
+
+    final yearlyPrice = pricing.yearlyDisplay;
+    final monthlyPrice = pricing.monthlyDisplay;
+    final selectedPrice = _plan == 'yearly' ? yearlyPrice : monthlyPrice;
+    final trialEligible = !deviceMode || (ent?.isTrialEligible ?? true);
+    final storeLabel = isIos ? 'App Store' : 'Google Play';
+    // On real devices, Step 4 cannot be bypassed without an active plan/trial.
+    final allowFinalExit = !deviceMode || isPro;
+
+    final (
+      badge,
+      headline,
+      subtitle,
+      ctaLabel,
+      finePrint,
+      ctaAction,
+      dismissLabel,
+    ) = switch (_step) {
       PaywallStep.main => (
+          null,
           l10n.paywallTitle,
           'Reclaim up to ~96 days every year for your goals.',
           trialEligible ? l10n.startTrial : l10n.continueLabel,
           trialEligible
-              ? 'Free for 3 days, then $selectedPrice/year. Auto-renews unless canceled at least 24 hours before the trial ends in $storeLabel.'
+              ? 'Free for 3 days, then $selectedPrice/${_plan == 'yearly' ? 'year' : 'month'}. Auto-renews unless canceled at least 24 hours before the trial ends in $storeLabel.'
               : '$selectedPrice/${_plan == 'yearly' ? 'year' : 'month'}. Auto-renews until canceled anytime in $storeLabel.',
           () => _startPurchase(
                 _plan == 'yearly' ? BillingPlan.yearly : BillingPlan.monthly,
@@ -129,42 +180,47 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           null,
         ),
       PaywallStep.dailyValue => (
-          'Invest ~₹15/day in your future',
-          'Skip one small snack a day and unlock blocking, routines, challenges, and screen-time coaching all year.',
+          'DAILY INVESTMENT',
+          'Invest ~${pricing.dailyFramingDisplay} in your future',
+          'Unlock distraction blocking, workout & study coach, daily challenges, and screen-time analytics all year.',
           'Unlock Unloud Pro',
-          '$yearlyPrice/year auto-renews until canceled anytime in $storeLabel.',
+          '$yearlyPrice/year billed annually. Auto-renews until canceled anytime in $storeLabel.',
           () => _startPurchase(BillingPlan.yearly),
           'Not now',
         ),
       PaywallStep.promo99 => (
-          'One-time offer: ₹99 / month',
-          'That is just ~₹3.30/day to build discipline, protect your focus, and reclaim hours every single week.',
-          'Claim ₹99/month offer',
-          'Limited one-time offer: ₹99/month billed monthly. Auto-renews until canceled anytime in $storeLabel.',
-          () => _startPurchase(BillingPlan.monthly),
+          'LIMITED ONE-TIME OFFER',
+          'One-time offer: ${pricing.promoMonthlyDisplay} / month',
+          'Just ~${pricing.promoDailyDisplay} to build discipline, protect your focus, and reclaim hours every week.',
+          'Claim ${pricing.promoMonthlyDisplay}/month offer',
+          'One-time promo SKU (${BillingIds.promo99}): ${pricing.promoMonthlyDisplay}/month billed monthly. Exact amount confirmed at $storeLabel checkout.',
+          () => _startPurchase(BillingPlan.promo99),
           'Decline one-time offer',
         ),
       PaywallStep.freeTrial => (
-          'Try Unloud free for 3 days',
-          'Start with zero commitment. See your remaining trial timer inside the app and get notified before it ends.',
+          '3-DAY FREE TRIAL',
+          'Try Unloud Pro free for 3 days',
+          'Experience every Pro feature risk-free. Track your saved hours, crush daily challenges, and build lasting discipline — with full reminder notice before your trial ends.',
           'Start 3-day free trial',
           'Free for 3 days, then $yearlyPrice/year unless canceled at least 24 hours before the trial ends in $storeLabel.',
           () => _startPurchase(BillingPlan.yearly),
-          'Continue with limited free mode',
+          allowFinalExit ? 'Continue with limited free mode' : null,
         ),
     };
 
     final benefits = [
       (UIcons.block, l10n.benefitBlock),
-      (UIcons.moon, l10n.benefitQuiet),
-      (UIcons.timer, l10n.benefitLimits),
-      (UIcons.benefitBars, l10n.benefitInsights),
+      (UIcons.moon, 'Workout & study coach with recurring reminders'),
+      (UIcons.timer, 'Daily challenges, XP levels, streaks & badges'),
+      (UIcons.benefitBars, 'Real-data screen-time & savings analysis'),
     ];
 
+    final showCloseButton = !(_step == PaywallStep.freeTrial && !allowFinalExit);
+
     return PopScope(
-      canPop: _step == PaywallStep.freeTrial,
+      canPop: allowFinalExit && _step == PaywallStep.freeTrial,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onDismissPressed();
+        if (!didPop) _onDismissPressed(allowExit: allowFinalExit);
       },
       child: Scaffold(
         body: UScreen(
@@ -176,19 +232,38 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           ),
           bottomGap: 10,
           top: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Transform.translate(
-                offset: const Offset(10, 0),
-                child: UIconButton(
-                  icon: UIcons.close,
-                  size: 20,
-                  label: l10n.closeLabel,
-                  onPressed: _onDismissPressed,
+            if (showCloseButton)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Transform.translate(
+                  offset: const Offset(10, 0),
+                  child: UIconButton(
+                    icon: UIcons.close,
+                    size: 20,
+                    label: l10n.closeLabel,
+                    onPressed: () =>
+                        _onDismissPressed(allowExit: allowFinalExit),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: USpace.lg),
+            if (badge != null) ...[
+              const SizedBox(height: USpace.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: USpace.md,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: UColors.calm.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(URadius.pill),
+                ),
+                child: Text(
+                  badge,
+                  style: UText.mono12Caps.copyWith(color: UColors.calm),
+                ),
+              ),
+            ],
+            const SizedBox(height: USpace.md),
             Semantics(
               header: true,
               child: Text(
@@ -201,7 +276,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               subtitle,
               style: UText.body.copyWith(color: UColors.muted),
             ),
-            const SizedBox(height: USpace.xl),
+            const SizedBox(height: USpace.lg),
             for (final (icon, text) in benefits)
               Padding(
                 padding: const EdgeInsets.only(bottom: USpace.md),
@@ -226,11 +301,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             if (_step == PaywallStep.main) ...[
               PlanOption(
                 title: l10n.planYearly,
-                subtitle: l10n.planYearlySub(yearly.perMonth ?? ''),
+                subtitle: pricing.isIndia
+                    ? 'Best value · ${pricing.dailyFramingDisplay}'
+                    : 'Best value · ${pricing.dailyFramingDisplay}',
                 price: yearlyPrice,
                 selected: _plan == 'yearly',
                 onTap: () {
-                  Analytics.log('plan_selected', {'plan': 'yearly'});
+                  Analytics.log('plan_selected', {
+                    'plan': 'yearly',
+                    'currency': pricing.currencyCode,
+                  });
                   setState(() => _plan = 'yearly');
                 },
               ),
@@ -240,7 +320,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 price: monthlyPrice,
                 selected: _plan == 'monthly',
                 onTap: () {
-                  Analytics.log('plan_selected', {'plan': 'monthly'});
+                  Analytics.log('plan_selected', {
+                    'plan': 'monthly',
+                    'currency': pricing.currencyCode,
+                  });
                   setState(() => _plan = 'monthly');
                 },
               ),
@@ -258,14 +341,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               Center(
                 child: TextLink(
                   label: dismissLabel,
-                  onPressed: _onDismissPressed,
+                  onPressed: () =>
+                      _onDismissPressed(allowExit: allowFinalExit),
                 ),
               ),
-            if (_step == PaywallStep.main && (user == null || user.isAnonymous))
+            if (user == null || user.isAnonymous)
               Center(
                 child: TextLink(
                   label: 'Already subscribed? Sign in',
-                  onPressed: () => context.push(Routes.auth),
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(
+                        '${Routes.auth}?returnTo=${Uri.encodeComponent(Routes.paywall)}',
+                      );
+                    }
+                  },
                 ),
               ),
             Wrap(
@@ -275,17 +365,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 TextLink(
                   label: l10n.restore,
                   onPressed: () async {
-                    if (!ref.read(deviceDataProvider)) {
+                    if (!deviceMode) {
                       _later(context);
                       return;
                     }
                     await ref.read(billingBackendProvider).restore();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Checking store purchases…'),
-                        ),
-                      );
+                      _msg(context, 'Checking store purchases…');
                     }
                   },
                 ),

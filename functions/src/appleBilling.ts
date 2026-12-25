@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { markTrialUsed, setPro } from "./entitlements";
+import { recordSubscriptionEvent } from "./subscriptionsDb";
 
 const BUNDLE_ID = "app.unloud";
 
@@ -74,6 +75,7 @@ export const verifyApplePurchase = onCall(
     const plan = productId.includes("month") ? "monthly" : "yearly";
     const expiresMs = Number(latest?.expires_date_ms ?? 0);
     const active = expiresMs > Date.now();
+    const txId = latest?.original_transaction_id ?? `${uid}_${productId}_${expiresMs}`;
     if (!active) {
       await setPro(uid, {
         active: false,
@@ -83,18 +85,43 @@ export const verifyApplePurchase = onCall(
         status: "expired",
         currentPeriodEnd: expiresMs ? Timestamp.fromMillis(expiresMs) : null,
       });
+      await recordSubscriptionEvent({
+        uid,
+        plan,
+        productId,
+        currency: "USD",
+        source: "apple",
+        status: "expired",
+        trialActive: false,
+        transactionId: txId,
+        expiresAt: expiresMs ? Timestamp.fromMillis(expiresMs) : null,
+        event: "expired",
+      });
       return { pro: false };
     }
 
     const isTrial = latest?.is_trial_period === "true";
+    const expiresTs = Timestamp.fromMillis(expiresMs);
     await setPro(uid, {
       active: true,
       source: "apple",
       plan,
       currency: "USD",
       status: isTrial ? "trial" : "active",
-      currentPeriodEnd: Timestamp.fromMillis(expiresMs),
-      appleOriginalTransactionId: latest?.original_transaction_id ?? BUNDLE_ID,
+      currentPeriodEnd: expiresTs,
+      appleOriginalTransactionId: txId,
+    });
+    await recordSubscriptionEvent({
+      uid,
+      plan,
+      productId,
+      currency: "USD",
+      source: "apple",
+      status: isTrial ? "trial" : "active",
+      trialActive: isTrial,
+      transactionId: txId,
+      expiresAt: expiresTs,
+      event: isTrial ? "trial_started" : "purchase",
     });
     if (isTrial) {
       await markTrialUsed(uid);

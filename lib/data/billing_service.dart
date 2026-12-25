@@ -6,16 +6,93 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-enum BillingPlan { yearly, monthly }
+enum BillingPlan { yearly, monthly, promo99 }
 
 /// Store product IDs configured in Google Play Console and App Store Connect.
 abstract final class BillingIds {
   static const yearly = 'unloud_pro_yearly';
   static const monthly = 'unloud_pro_monthly';
-  static const all = {yearly, monthly};
+  static const promo99 = 'unloud_pro_promo_99';
+  static const all = {yearly, monthly, promo99};
 
-  static BillingPlan planFor(String productId) =>
-      productId.contains('month') ? BillingPlan.monthly : BillingPlan.yearly;
+  static BillingPlan planFor(String productId) {
+    if (productId == promo99 || productId.contains('promo')) {
+      return BillingPlan.promo99;
+    }
+    return productId.contains('month')
+        ? BillingPlan.monthly
+        : BillingPlan.yearly;
+  }
+
+  static String idFor(BillingPlan plan) => switch (plan) {
+        BillingPlan.yearly => yearly,
+        BillingPlan.monthly => monthly,
+        BillingPlan.promo99 => promo99,
+      };
+}
+
+/// Location-aware INR (`IN`) / USD (international) pricing helper.
+/// Always prefers actual store-returned [StoreProductInfo] prices at checkout.
+@immutable
+class LocalizedPricing {
+  const LocalizedPricing({
+    required this.isIndia,
+    required this.currencyCode,
+    required this.symbol,
+    required this.yearlyDisplay,
+    required this.monthlyDisplay,
+    required this.dailyFramingDisplay,
+    required this.promoMonthlyDisplay,
+    required this.promoDailyDisplay,
+  });
+
+  factory LocalizedPricing.forCountry({
+    String? countryCode,
+    StoreProductInfo? yearlyProduct,
+    StoreProductInfo? monthlyProduct,
+    StoreProductInfo? promoProduct,
+  }) {
+    final cc = (countryCode ??
+            PlatformDispatcher.instance.locale.countryCode ??
+            'US')
+        .toUpperCase();
+    final isIndia = cc == 'IN' ||
+        yearlyProduct?.currencyCode == 'INR' ||
+        monthlyProduct?.currencyCode == 'INR' ||
+        promoProduct?.currencyCode == 'INR';
+
+    if (isIndia) {
+      return LocalizedPricing(
+        isIndia: true,
+        currencyCode: 'INR',
+        symbol: '₹',
+        yearlyDisplay: yearlyProduct?.price ?? '₹1,999',
+        monthlyDisplay: monthlyProduct?.price ?? '₹249',
+        dailyFramingDisplay: '₹15/day',
+        promoMonthlyDisplay: promoProduct?.price ?? '₹99',
+        promoDailyDisplay: '₹3.30/day',
+      );
+    }
+    return LocalizedPricing(
+      isIndia: false,
+      currencyCode: 'USD',
+      symbol: r'$',
+      yearlyDisplay: yearlyProduct?.price ?? r'$29.99',
+      monthlyDisplay: monthlyProduct?.price ?? r'$4.99',
+      dailyFramingDisplay: r'$0.49/day',
+      promoMonthlyDisplay: promoProduct?.price ?? r'$1.99',
+      promoDailyDisplay: r'$0.07/day',
+    );
+  }
+
+  final bool isIndia;
+  final String currencyCode;
+  final String symbol;
+  final String yearlyDisplay;
+  final String monthlyDisplay;
+  final String dailyFramingDisplay;
+  final String promoMonthlyDisplay;
+  final String promoDailyDisplay;
 }
 
 @immutable
@@ -25,6 +102,7 @@ class StoreProductInfo {
     required this.plan,
     required this.price,
     required this.currencyCode,
+    this.rawPrice,
     this.rawProduct,
   });
 
@@ -32,6 +110,7 @@ class StoreProductInfo {
   final BillingPlan plan;
   final String price;
   final String currencyCode;
+  final double? rawPrice;
   final ProductDetails? rawProduct;
 }
 
@@ -87,6 +166,7 @@ class StoreBillingBackend implements BillingBackend {
             plan: BillingIds.planFor(p.id),
             price: p.price,
             currencyCode: p.currencyCode,
+            rawPrice: p.rawPrice,
             rawProduct: p,
           ),
         )
@@ -96,7 +176,11 @@ class StoreBillingBackend implements BillingBackend {
   @override
   Future<void> buy(StoreProductInfo product) async {
     final raw = product.rawProduct;
-    if (raw == null) return;
+    if (raw == null) {
+      throw StateError(
+        'Product ${product.id} is not available in the store yet.',
+      );
+    }
     await _iap.buyNonConsumable(
       purchaseParam: PurchaseParam(productDetails: raw),
     );
@@ -125,11 +209,13 @@ class StoreBillingBackend implements BillingBackend {
       await _functions.httpsCallable('verifyApplePurchase').call<void>({
         'receiptData': token,
         'productId': p.productID,
+        'transactionId': p.purchaseID,
       });
     } else {
       await _functions.httpsCallable('verifyPlayPurchase').call<void>({
         'purchaseToken': token,
         'productId': p.productID,
+        'transactionId': p.purchaseID,
       });
     }
   }

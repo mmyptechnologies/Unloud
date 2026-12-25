@@ -14,4 +14,5 @@ initializeApp();
 // } from "./razorpay";
 export { verifyPlayPurchase, playRtdn } from "./playBilling";
 export { verifyApplePurchase } from "./appleBilling";
+export { adminSubscriptionSummary } from "./subscriptionsDb";
 export { deleteAccount } from "./account";

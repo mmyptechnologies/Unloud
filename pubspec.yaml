@@ -1,7 +1,7 @@
 name: unloud
 description: "Unloud: Less Phone, More Life. Minimal screen-time control for Android."
 publish_to: 'none'
-version: 2.2.0+7
+version: 2.3.0+8
 
 environment:
   sdk: ^3.14.0
