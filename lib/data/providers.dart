@@ -104,6 +104,8 @@ class RulesNotifier extends Notifier<Rules> {
             : FakeData.rules);
   }
 
+  void syncEntitlement() => _save(state);
+
   void _save(Rules r) {
     final pro = ref.read(proProvider);
     ref
@@ -155,6 +157,16 @@ class RulesNotifier extends Notifier<Rules> {
   void deleteRule(String id) => state = state.copyWith(
     quietHours: state.quietHours.where((r) => r.id != id).toList(),
   );
+}
+
+/// Keep listening even if no rules screen is mounted during checkout.
+/// The subscription lives for the lifetime of the app container.
+void bindBlockingEntitlement(ProviderContainer container) {
+  container.listen<bool>(proProvider, (_, _) {
+    if (container.read(onboardingDoneProvider)) {
+      container.read(rulesProvider.notifier).syncEntitlement();
+    }
+  });
 }
 
 final rulesProvider = NotifierProvider<RulesNotifier, Rules>(RulesNotifier.new);

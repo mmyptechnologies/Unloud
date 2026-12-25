@@ -37,6 +37,7 @@ Future<void> main() async {
       return null;
     }),
   );
+  bindBlockingEntitlement(container);
   // Returning users: make sure the engine has the saved rules and runs.
   if (container.read(onboardingDoneProvider)) {
     await container.read(rulesProvider.notifier).syncAndStart();

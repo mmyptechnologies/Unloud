@@ -176,6 +176,29 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Scenario A & B: Paywall funnel, purchase, restore & trialUsed', () {
+    testWidgets('missing store products leave checkout open for retry', (
+      tester,
+    ) async {
+      final billing = _TestBillingBackend();
+      await tester.pumpWidget(
+        _app(
+          const PaywallScreen(),
+          deviceData: true,
+          billing: billing,
+          entitlement: const EntitlementState(pro: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Start 3-day free trial'), findsNothing);
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.text('Store unavailable. Please try again.'), findsOneWidget);
+      expect(billing.bought, isNull);
+      expect(find.byType(PaywallScreen), findsOneWidget);
+    });
+
     testWidgets('hides free trial when trialUsed=true on real device', (
       tester,
     ) async {
@@ -232,6 +255,20 @@ void main() {
       await tester.tap(find.text('Restore'));
       await tester.pumpAndSettle();
       expect(billing.restored, true);
+
+      await tester.ensureVisible(find.byType(UIconButton).first);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byType(UIconButton).first);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Monthly plan: ₹249 / month'), findsOneWidget);
+      expect(find.textContaining('₹99'), findsNothing);
+      await tester.ensureVisible(find.text('Choose monthly'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose monthly'));
+      await tester.pumpAndSettle();
+      expect(billing.bought?.id, BillingIds.monthly);
     });
 
     testWidgets('walks all 4 dismissal steps with clear copy', (tester) async {

@@ -40,26 +40,48 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   PaywallStep _step = PaywallStep.main;
   String _plan = 'yearly';
   Map<BillingPlan, StoreProductInfo> _products = const {};
+  late final StreamSubscription<String> _billingErrors;
 
   @override
   void initState() {
     super.initState();
+    _billingErrors = ref.read(billingErrorsProvider).stream.listen((message) {
+      if (mounted) _msg(context, message);
+    });
     Analytics.log('paywall_view', {'source': widget.source ?? 'app'});
     unawaited(_loadProducts());
   }
 
+  @override
+  void dispose() {
+    unawaited(_billingErrors.cancel());
+    super.dispose();
+  }
+
   Future<void> _loadProducts() async {
     if (!ref.read(deviceDataProvider)) return;
-    final list = await ref.read(billingBackendProvider).loadProducts();
-    if (!mounted || list.isEmpty) return;
+    List<StoreProductInfo> list;
+    try {
+      list = await ref.read(billingBackendProvider).loadProducts();
+    } catch (_) {
+      if (mounted) _storeError();
+      return;
+    }
+    if (!mounted) return;
     setState(() {
       _products = {for (final p in list) p.plan: p};
+      if (!_products.containsKey(BillingPlan.yearly) &&
+          _products.containsKey(BillingPlan.monthly)) {
+        _plan = 'monthly';
+      }
     });
   }
 
   void _msg(BuildContext context, String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
+
+  void _storeError() => _msg(context, 'Store unavailable. Please try again.');
 
   void _later(BuildContext context) =>
       _msg(context, AppLocalizations.of(context).comingLater);
@@ -118,14 +140,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       if (product == null) {
         final message = kind == BillingPlan.promo99
             ? 'This promotional offer is not active in the store yet. No charge was made.'
-            : 'Store pricing is unavailable right now. Please try again.';
+            : 'Store unavailable. Please try again.';
         _msg(context, message);
+        await _loadProducts();
         return;
       }
       try {
         await ref.read(billingBackendProvider).buy(product);
-      } on Object catch (e) {
-        if (mounted) _msg(context, 'Purchase could not start: $e');
+      } catch (_) {
+        if (mounted) _storeError();
       }
       return;
     }
@@ -138,6 +161,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final l10n = AppLocalizations.of(context);
     final isIos = ref.watch(isIosProvider);
     final deviceMode = ref.watch(deviceDataProvider);
+    ref.listen(entitlementProvider, (previous, next) {
+      if (deviceMode && previous?.value?.pro != true && next.value?.pro == true) {
+        _exitPaywall();
+      }
+    });
     final ent = ref.watch(entitlementProvider).value;
     final user = ref.watch(authUserProvider).value;
     final isPro = ent?.pro ?? false;
@@ -301,8 +329,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             if (_step == PaywallStep.main) ...[
               PlanOption(
                 title: l10n.planYearly,
-                subtitle: pricing.isIndia
-                    ? 'Best value · ${pricing.dailyFramingDisplay}'
+                subtitle: deviceMode
+                    ? 'Billed annually · ${pricing.dailyFramingDisplay}'
                     : 'Best value · ${pricing.dailyFramingDisplay}',
                 price: yearlyPrice,
                 selected: _plan == 'yearly',
@@ -369,7 +397,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       _later(context);
                       return;
                     }
-                    await ref.read(billingBackendProvider).restore();
+                    try {
+                      await ref.read(billingBackendProvider).restore();
+                    } catch (_) {
+                      if (mounted) _storeError();
+                      return;
+                    }
                     if (context.mounted) {
                       _msg(context, 'Checking store purchases…');
                     }
