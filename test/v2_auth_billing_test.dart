@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:unloud/core/theme/unloud_theme.dart';
 import 'package:unloud/data/auth_service.dart';
+import 'package:unloud/data/billing_service.dart';
 import 'package:unloud/data/device.dart';
 import 'package:unloud/data/entitlement_service.dart';
 import 'package:unloud/features/account/account_screen.dart';
@@ -95,6 +96,14 @@ Widget _wrap(
     );
 
 void main() {
+  test('Apple verification sends an app receipt for either StoreKit format', () async {
+    expect(await appleReceiptForVerification('base64==', () async => null), 'base64==');
+    expect(await appleReceiptForVerification('a.b.c', () async => 'fresh=='), 'fresh==');
+    await expectLater(
+      appleReceiptForVerification('a.b.c', () async => null),
+      throwsStateError,
+    );
+  });
   group('AuthUser & AuthFailure', () {
     test('formats providers summary and labels', () {
       const guest = AuthUser(uid: 'anon', isAnonymous: true);

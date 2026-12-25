@@ -7,10 +7,11 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 
-/** Pre-warms the "shield" Flutter engine so the pause screen appears in ~100 ms. */
+/** The second engine is needed only when the blocker runs. */
 class UnloudApp : Application() {
-    override fun onCreate() {
-        super.onCreate()
+    @androidx.annotation.MainThread
+    fun shieldEngine(): FlutterEngine {
+        FlutterEngineCache.getInstance().get(SHIELD_ENGINE)?.let { return it }
         val loader = FlutterInjector.instance().flutterLoader()
         loader.startInitialization(this)
         loader.ensureInitializationComplete(this, null)
@@ -24,6 +25,7 @@ class UnloudApp : Application() {
             ),
         )
         FlutterEngineCache.getInstance().put(SHIELD_ENGINE, engine)
+        return engine
     }
 
     companion object {

@@ -9,12 +9,11 @@ import android.window.OnBackInvokedDispatcher
 import app.unloud.UnloudApp
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.embedding.engine.FlutterEngineCache
 
 /** Hosts the pause screen on the pre-warmed "shield" Flutter engine. */
 class ShieldActivity : FlutterActivity() {
     override fun provideFlutterEngine(context: Context): FlutterEngine? =
-        FlutterEngineCache.getInstance().get(UnloudApp.SHIELD_ENGINE)
+        (application as UnloudApp).shieldEngine()
 
     override fun shouldDestroyEngineWithHost(): Boolean = false
 

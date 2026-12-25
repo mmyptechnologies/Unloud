@@ -229,13 +229,13 @@ abstract class AppLocalizations {
   /// No description provided for @pickTitle.
   ///
   /// In en, this message translates to:
-  /// **'What makes your day loud?'**
+  /// **'Which apps distract you most?'**
   String get pickTitle;
 
   /// No description provided for @pickBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick the apps you open without thinking. Unloud only listens to these.'**
+  /// **'Pick the apps you open without thinking. Unloud will help you pause and limit these.'**
   String get pickBody;
 
   /// No description provided for @pickPerDay.
@@ -295,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @benefitBlock.
   ///
   /// In en, this message translates to:
-  /// **'Block loud apps and websites'**
+  /// **'Block distracting apps and websites'**
   String get benefitBlock;
 
   /// No description provided for @benefitQuiet.
@@ -391,7 +391,7 @@ abstract class AppLocalizations {
   /// No description provided for @statLoudTime.
   ///
   /// In en, this message translates to:
-  /// **'Loud time'**
+  /// **'Distracting time'**
   String get statLoudTime;
 
   /// No description provided for @statPickups.
@@ -409,7 +409,7 @@ abstract class AppLocalizations {
   /// No description provided for @loudAppsToday.
   ///
   /// In en, this message translates to:
-  /// **'Loud apps today'**
+  /// **'Distracting apps today'**
   String get loudAppsToday;
 
   /// No description provided for @goQuiet.
@@ -445,7 +445,7 @@ abstract class AppLocalizations {
   /// Row at the end of Daily limits on Rules; opens the app picker.
   ///
   /// In en, this message translates to:
-  /// **'Change loud apps'**
+  /// **'Change blocked apps'**
   String get changeLoudApps;
 
   /// No description provided for @sectionProtection.
@@ -517,7 +517,7 @@ abstract class AppLocalizations {
   /// No description provided for @ruleAllLoudApps.
   ///
   /// In en, this message translates to:
-  /// **'All loud apps'**
+  /// **'All distracting apps'**
   String get ruleAllLoudApps;
 
   /// No description provided for @deleteRule.
@@ -577,7 +577,7 @@ abstract class AppLocalizations {
   /// No description provided for @focusSetupBody.
   ///
   /// In en, this message translates to:
-  /// **'Every loud app stays blocked until the timer ends.'**
+  /// **'Every distracting app stays blocked until the timer ends.'**
   String get focusSetupBody;
 
   /// No description provided for @focusLength.
@@ -703,13 +703,13 @@ abstract class AppLocalizations {
   /// No description provided for @pauseBodyQuiet.
   ///
   /// In en, this message translates to:
-  /// **'Your quiet hours are on. Loud apps open again when they end.'**
+  /// **'Your quiet hours are on. Distracting apps open again when they end.'**
   String get pauseBodyQuiet;
 
   /// No description provided for @pauseBodyFocus.
   ///
   /// In en, this message translates to:
-  /// **'Every loud app is resting until your session ends.'**
+  /// **'Every distracting app is resting until your session ends.'**
   String get pauseBodyFocus;
 
   /// No description provided for @breatheIn.
@@ -799,13 +799,13 @@ abstract class AppLocalizations {
   /// No description provided for @loudTimeLast7.
   ///
   /// In en, this message translates to:
-  /// **'loud time, last 7 days'**
+  /// **'distracting time, last 7 days'**
   String get loudTimeLast7;
 
   /// No description provided for @loudTimeLast30.
   ///
   /// In en, this message translates to:
-  /// **'loud time, last 30 days'**
+  /// **'distracting time, last 30 days'**
   String get loudTimeLast30;
 
   /// No description provided for @vsWeekBefore.
@@ -841,7 +841,7 @@ abstract class AppLocalizations {
   /// No description provided for @loudTimeTotal.
   ///
   /// In en, this message translates to:
-  /// **'Loud time'**
+  /// **'Distracting time'**
   String get loudTimeTotal;
 
   /// No description provided for @shareReceipt.
@@ -1159,7 +1159,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkLoudApps.
   ///
   /// In en, this message translates to:
-  /// **'Loud apps'**
+  /// **'Blocked apps'**
   String get checkLoudApps;
 
   /// No description provided for @checkLastApp.

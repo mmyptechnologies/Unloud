@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -6,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unloud/app/app.dart';
+import 'package:unloud/app/onboarding_state.dart';
 import 'package:unloud/app/router.dart';
 import 'package:unloud/data/device.dart';
+import 'package:unloud/data/entitlement_service.dart';
 import 'package:unloud/data/models.dart';
 import 'package:unloud/data/providers.dart';
 import 'package:unloud/data/rules_json.dart';
@@ -100,6 +103,9 @@ void main() {
         deviceDataProvider.overrideWithValue(true),
         prefsProvider.overrideWithValue(prefs),
         platformProvider.overrideWithValue(platform),
+        entitlementProvider.overrideWith(
+          (_) => Stream.value(const EntitlementState(pro: false)),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -109,6 +115,37 @@ void main() {
     await tester.pumpAndSettle();
     return container;
   }
+
+  test('native rules follow delayed Pro activation and revocation', () async {
+    final changes = StreamController<EntitlementState>();
+    addTearDown(changes.close);
+    final container = ProviderContainer(
+      overrides: [
+        deviceDataProvider.overrideWithValue(true),
+        entitlementProvider.overrideWith((_) => changes.stream),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(onboardingDoneProvider.notifier).complete();
+    bindBlockingEntitlement(container);
+    final rules = container.read(rulesProvider.notifier);
+    rules.setLoudApps(['org.wikipedia']);
+    await rules.syncAndStart();
+    bool lastPro() {
+      final saved = calls.lastWhere((c) => c.method == 'saveRules');
+      return jsonDecode((saved.arguments as Map)['json'] as String)['pro']
+          as bool;
+    }
+
+    expect(lastPro(), false);
+    for (final pro in [true, false]) {
+      changes.add(EntitlementState(pro: pro));
+      await Future<void>.delayed(Duration.zero);
+      await container.pump();
+      expect(container.read(proProvider), pro);
+      expect(lastPro(), pro);
+    }
+  });
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));

@@ -69,6 +69,9 @@ class UsageMonitorService : Service() {
             monitorNotification(),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
         )
+        // Defer the second Dart isolate until after process startup. Queue it
+        // before the first possible overlay request on the same main looper.
+        mainHandler.post { (application as app.unloud.UnloudApp).shieldEngine() }
         thread = HandlerThread("unloud-monitor").apply { start() }
         handler = Handler(thread.looper)
         ContextCompat.registerReceiver(

@@ -39,21 +39,50 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   PaywallStep _step = PaywallStep.main;
   String _plan = 'yearly';
   Map<BillingPlan, StoreProductInfo> _products = const {};
+  late final StreamSubscription<String> _billingErrors;
 
   @override
   void initState() {
     super.initState();
+    _billingErrors = ref.read(billingErrorsProvider).stream.listen((message) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    });
     Analytics.log('paywall_view', {'source': widget.source ?? 'app'});
     unawaited(_loadProducts());
   }
 
+  @override
+  void dispose() {
+    unawaited(_billingErrors.cancel());
+    super.dispose();
+  }
+
   Future<void> _loadProducts() async {
     if (!ref.read(deviceDataProvider)) return;
-    final list = await ref.read(billingBackendProvider).loadProducts();
-    if (!mounted || list.isEmpty) return;
+    List<StoreProductInfo> list;
+    try {
+      list = await ref.read(billingBackendProvider).loadProducts();
+    } catch (_) {
+      if (mounted) _storeError();
+      return;
+    }
+    if (!mounted) return;
     setState(() {
       _products = {for (final p in list) p.plan: p};
+      if (!_products.containsKey(BillingPlan.yearly) &&
+          _products.containsKey(BillingPlan.monthly)) {
+        _plan = 'monthly';
+      }
     });
+  }
+
+  void _storeError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Store unavailable. Please try again.')),
+    );
   }
 
   void _later(BuildContext context) {
@@ -73,12 +102,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   void _onDismissPressed() {
     switch (_step) {
       case PaywallStep.main:
+        if (ref.read(deviceDataProvider) &&
+            !_products.containsKey(BillingPlan.yearly)) {
+          return _exitPaywall();
+        }
         Analytics.log('paywall_step', {'step': 'daily_value'});
         setState(() => _step = PaywallStep.dailyValue);
       case PaywallStep.dailyValue:
+        if (ref.read(deviceDataProvider) &&
+            !_products.containsKey(BillingPlan.monthly)) {
+          return _exitPaywall();
+        }
         Analytics.log('paywall_step', {'step': 'promo_99'});
         setState(() => _step = PaywallStep.promo99);
       case PaywallStep.promo99:
+        if (ref.read(deviceDataProvider)) return _exitPaywall();
         Analytics.log('paywall_step', {'step': 'free_trial'});
         setState(() => _step = PaywallStep.freeTrial);
       case PaywallStep.freeTrial:
@@ -89,8 +127,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   Future<void> _startPurchase(BillingPlan kind) async {
     final product = _products[kind];
-    if (ref.read(deviceDataProvider) && product != null) {
-      await ref.read(billingBackendProvider).buy(product);
+    if (ref.read(deviceDataProvider)) {
+      if (product == null) {
+        _storeError();
+        await _loadProducts();
+        return;
+      }
+      try {
+        await ref.read(billingBackendProvider).buy(product);
+      } catch (_) {
+        if (mounted) _storeError();
+      }
       return;
     }
     if (context.mounted) _exitPaywall();
@@ -101,57 +148,71 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final l10n = AppLocalizations.of(context);
     final plans = ref.watch(plansProvider);
     final isIos = ref.watch(isIosProvider);
-    final ent = ref.watch(entitlementProvider).value;
+    final live = ref.watch(deviceDataProvider);
+    ref.listen(entitlementProvider, (previous, next) {
+      if (live && previous?.value?.pro != true && next.value?.pro == true) {
+        _exitPaywall();
+      }
+    });
     final user = ref.watch(authUserProvider).value;
     final yearly = plans.firstWhere((p) => p.id == 'yearly');
     final monthly = plans.firstWhere((p) => p.id == 'monthly');
-    final yearlyPrice = _products[BillingPlan.yearly]?.price ?? yearly.price;
-    final monthlyPrice = _products[BillingPlan.monthly]?.price ?? monthly.price;
+    final yearlyPrice =
+        _products[BillingPlan.yearly]?.price ?? (live ? '—' : yearly.price);
+    final monthlyPrice =
+        _products[BillingPlan.monthly]?.price ?? (live ? '—' : monthly.price);
     final selected = _plan == 'yearly' ? yearly : monthly;
     final selectedPrice = _plan == 'yearly' ? yearlyPrice : monthlyPrice;
-    final trialEligible =
-        selected.hasTrial &&
-        (!ref.watch(deviceDataProvider) || (ent?.isTrialEligible ?? true));
+    // The current store adapter has no trial offer or eligibility information.
+    final trialEligible = !live && selected.hasTrial;
     final storeLabel = isIos ? 'App Store' : 'Google Play';
 
-    final (headline, subtitle, ctaLabel, finePrint, ctaAction, dismissLabel) =
-        switch (_step) {
+    final (
+      headline,
+      subtitle,
+      ctaLabel,
+      finePrint,
+      ctaAction,
+      dismissLabel,
+    ) = switch (_step) {
       PaywallStep.main => (
-          l10n.paywallTitle,
-          'Reclaim up to ~96 days every year for your goals.',
-          trialEligible ? l10n.startTrial : l10n.continueLabel,
-          trialEligible
-              ? 'Free for 3 days, then $selectedPrice/year. Auto-renews unless canceled at least 24 hours before the trial ends in $storeLabel.'
-              : '$selectedPrice/${_plan == 'yearly' ? 'year' : 'month'}. Auto-renews until canceled anytime in $storeLabel.',
-          () => _startPurchase(
-                _plan == 'yearly' ? BillingPlan.yearly : BillingPlan.monthly,
-              ),
-          null,
+        l10n.paywallTitle,
+        'Reclaim up to ~96 days every year for your goals.',
+        trialEligible ? l10n.startTrial : l10n.continueLabel,
+        trialEligible
+            ? 'Free for 3 days, then $selectedPrice/year. Auto-renews unless canceled at least 24 hours before the trial ends in $storeLabel.'
+            : '$selectedPrice/${_plan == 'yearly' ? 'year' : 'month'}. Auto-renews until canceled anytime in $storeLabel.',
+        () => _startPurchase(
+          _plan == 'yearly' ? BillingPlan.yearly : BillingPlan.monthly,
         ),
+        null,
+      ),
       PaywallStep.dailyValue => (
-          'Invest ~₹15/day in your future',
-          'Skip one small snack a day and unlock blocking, routines, challenges, and screen-time coaching all year.',
-          'Unlock Unloud Pro',
-          '$yearlyPrice/year auto-renews until canceled anytime in $storeLabel.',
-          () => _startPurchase(BillingPlan.yearly),
-          'Not now',
-        ),
+        live ? 'Choose a year of Unloud Pro' : 'Invest ~₹15/day in your future',
+        'Skip one small snack a day and unlock blocking, routines, challenges, and screen-time coaching all year.',
+        'Unlock Unloud Pro',
+        '$yearlyPrice/year auto-renews until canceled anytime in $storeLabel.',
+        () => _startPurchase(BillingPlan.yearly),
+        'Not now',
+      ),
       PaywallStep.promo99 => (
-          'One-time offer: ₹99 / month',
-          'That is just ~₹3.30/day to build discipline, protect your focus, and reclaim hours every single week.',
-          'Claim ₹99/month offer',
-          'Limited one-time offer: ₹99/month billed monthly. Auto-renews until canceled anytime in $storeLabel.',
-          () => _startPurchase(BillingPlan.monthly),
-          'Decline one-time offer',
-        ),
+        live
+            ? 'Monthly plan: $monthlyPrice / month'
+            : 'One-time offer: ₹99 / month',
+        live ? 'Get the same Pro features with monthly billing.' : 'That is just ~₹3.30/day to build discipline, protect your focus, and reclaim hours every single week.',
+        live ? 'Choose monthly' : 'Claim ₹99/month offer',
+        '$monthlyPrice/month billed monthly. Auto-renews until canceled anytime in $storeLabel.',
+        () => _startPurchase(BillingPlan.monthly),
+        live ? 'Continue with limited free mode' : 'Decline one-time offer',
+      ),
       PaywallStep.freeTrial => (
-          'Try Unloud free for 3 days',
-          'Start with zero commitment. See your remaining trial timer inside the app and get notified before it ends.',
-          'Start 3-day free trial',
-          'Free for 3 days, then $yearlyPrice/year unless canceled at least 24 hours before the trial ends in $storeLabel.',
-          () => _startPurchase(BillingPlan.yearly),
-          'Continue with limited free mode',
-        ),
+        'Try Unloud free for 3 days',
+        'Start with zero commitment. See your remaining trial timer inside the app and get notified before it ends.',
+        'Start 3-day free trial',
+        'Free for 3 days, then $yearlyPrice/year unless canceled at least 24 hours before the trial ends in $storeLabel.',
+        () => _startPurchase(BillingPlan.yearly),
+        'Continue with limited free mode',
+      ),
     };
 
     final benefits = [
@@ -162,7 +223,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     ];
 
     return PopScope(
-      canPop: _step == PaywallStep.freeTrial,
+      canPop:
+          _step == PaywallStep.freeTrial ||
+          (live && _step == PaywallStep.promo99),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _onDismissPressed();
       },
@@ -197,10 +260,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
-              subtitle,
-              style: UText.body.copyWith(color: UColors.muted),
-            ),
+            Text(subtitle, style: UText.body.copyWith(color: UColors.muted)),
             const SizedBox(height: USpace.xl),
             for (final (icon, text) in benefits)
               Padding(
@@ -226,7 +286,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             if (_step == PaywallStep.main) ...[
               PlanOption(
                 title: l10n.planYearly,
-                subtitle: l10n.planYearlySub(yearly.perMonth ?? ''),
+                subtitle: live
+                    ? 'Billed annually'
+                    : l10n.planYearlySub(yearly.perMonth ?? ''),
                 price: yearlyPrice,
                 selected: _plan == 'yearly',
                 onTap: () {
@@ -245,10 +307,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 },
               ),
             ],
-            PrimaryButton(
-              label: ctaLabel,
-              onPressed: ctaAction,
-            ),
+            PrimaryButton(label: ctaLabel, onPressed: ctaAction),
             Text(
               finePrint,
               textAlign: TextAlign.center,
@@ -279,7 +338,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       _later(context);
                       return;
                     }
-                    await ref.read(billingBackendProvider).restore();
+                    try {
+                      await ref.read(billingBackendProvider).restore();
+                    } catch (_) {
+                      if (mounted) _storeError();
+                      return;
+                    }
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

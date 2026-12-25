@@ -5,6 +5,23 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+
+import 'auth_service.dart';
+
+// StoreKit 2 supplies a signed transaction. Our Apple function expects the
+// base64 app receipt used by verifyReceipt, including for restored purchases.
+Future<String> appleReceiptForVerification(
+  String data,
+  Future<String?> Function() refresh,
+) async {
+  if (data.isNotEmpty && !data.contains('.')) return data;
+  final receipt = await refresh();
+  if (receipt == null || receipt.isEmpty || receipt.contains('.')) {
+    throw StateError('App Store receipt unavailable');
+  }
+  return receipt;
+}
 
 enum BillingPlan { yearly, monthly }
 
@@ -58,12 +75,13 @@ class StubBillingBackend implements BillingBackend {
 
 class StoreBillingBackend implements BillingBackend {
   StoreBillingBackend({
+    required this.auth,
     InAppPurchase? iap,
     FirebaseFunctions? functions,
     this.onError,
-  })  : _iap = iap ?? InAppPurchase.instance,
-        _functions =
-            functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1') {
+  }) : _iap = iap ?? InAppPurchase.instance,
+       _functions =
+           functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1') {
     _sub = _iap.purchaseStream.listen(
       _onPurchases,
       onError: (Object e) => onError?.call(e.toString()),
@@ -71,6 +89,7 @@ class StoreBillingBackend implements BillingBackend {
   }
 
   final InAppPurchase _iap;
+  final AuthBackend auth;
   final FirebaseFunctions _functions;
   final void Function(String message)? onError;
   late final StreamSubscription<List<PurchaseDetails>> _sub;
@@ -96,14 +115,27 @@ class StoreBillingBackend implements BillingBackend {
   @override
   Future<void> buy(StoreProductInfo product) async {
     final raw = product.rawProduct;
-    if (raw == null) return;
-    await _iap.buyNonConsumable(
-      purchaseParam: PurchaseParam(productDetails: raw),
+    if (raw == null) throw StateError('Product details unavailable');
+    final user = auth.currentUser ?? await auth.ensureSignedIn();
+    if (user == null) throw StateError('Sign in before checkout');
+    final started = await _iap.buyNonConsumable(
+      purchaseParam: PurchaseParam(
+        productDetails: raw,
+        // Play renewal notifications use this identifier to find the user.
+        applicationUserName: defaultTargetPlatform == TargetPlatform.android
+            ? user.uid
+            : null,
+      ),
     );
+    if (!started) throw StateError('Store did not start checkout');
   }
 
   @override
-  Future<void> restore() => _iap.restorePurchases();
+  Future<void> restore() async {
+    final user = auth.currentUser ?? await auth.ensureSignedIn();
+    if (user == null) throw StateError('Sign in before restoring');
+    await _iap.restorePurchases();
+  }
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
@@ -111,10 +143,20 @@ class StoreBillingBackend implements BillingBackend {
         onError?.call(p.error?.message ?? 'Purchase failed');
       } else if (p.status == PurchaseStatus.purchased ||
           p.status == PurchaseStatus.restored) {
-        await _verifyOnServer(p);
+        try {
+          await _verifyOnServer(p);
+        } catch (_) {
+          // Leave unverified transactions pending for a later restore.
+          onError?.call('Could not verify purchase. Please try Restore.');
+          continue;
+        }
       }
       if (p.pendingCompletePurchase) {
-        await _iap.completePurchase(p);
+        try {
+          await _iap.completePurchase(p);
+        } catch (_) {
+          onError?.call('Could not finish purchase. Please try Restore.');
+        }
       }
     }
   }
@@ -122,8 +164,14 @@ class StoreBillingBackend implements BillingBackend {
   Future<void> _verifyOnServer(PurchaseDetails p) async {
     final token = p.verificationData.serverVerificationData;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final receipt = await appleReceiptForVerification(token, () async {
+        final store = _iap
+            .getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>();
+        return (await store.refreshPurchaseVerificationData())
+            ?.serverVerificationData;
+      });
       await _functions.httpsCallable('verifyApplePurchase').call<void>({
-        'receiptData': token,
+        'receiptData': receipt,
         'productId': p.productID,
       });
     } else {
@@ -140,9 +188,21 @@ class StoreBillingBackend implements BillingBackend {
   }
 }
 
+final billingErrorsProvider = Provider((ref) {
+  final errors = StreamController<String>.broadcast();
+  ref.onDispose(errors.close);
+  return errors;
+});
+
 final billingBackendProvider = Provider<BillingBackend>((ref) {
   if (Firebase.apps.isEmpty) return StubBillingBackend();
-  final backend = StoreBillingBackend();
+  final errors = ref.watch(billingErrorsProvider);
+  final backend = StoreBillingBackend(
+    auth: ref.watch(authBackendProvider),
+    onError: (message) {
+      if (!errors.isClosed) errors.add(message);
+    },
+  );
   ref.onDispose(backend.dispose);
   return backend;
 });
